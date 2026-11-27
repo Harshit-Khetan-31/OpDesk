@@ -1,0 +1,44 @@
+# --- secrets ---
+secrets/*
+!secrets/.env.example
+!secrets/README.md
+.env
+.env.*
+*.pem
+*.key
+
+# --- local Claude settings ---
+.claude/settings.local.json
+
+# --- dependencies / builds ---
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+.vercel/
+
+# --- data / databases ---
+*.db
+*.sqlite
+*.sqlite3
+backend/data/*
+!backend/data/.gitkeep
+pgdata/
+*.dump
+
+# --- python (if any helper scripts) ---
+.venv/
+venv/
+__pycache__/
+
+# --- logs / OS ---
+*.log
+logs/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini

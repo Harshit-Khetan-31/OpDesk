@@ -1,0 +1,229 @@
+/*
+  OPDesk design tokens: "Bone and Ink"
+  This is the ONLY file in frontend/src allowed to contain raw colour values (the guard hook enforces it).
+  Contrast was checked with a WCAG script (see .claude/skills/opdesk-design/SKILL.md → "Approved pairs").
+
+  How to use (Tailwind v4):
+    globals.css:  @import "tailwindcss";  @import "../styles/tokens.css";
+    classes:      bg-paper  bg-raised  bg-sunk  text-ink  text-ink-2  border-rule  bg-clay  text-tide …
+    charts:       var(--chart-1) … var(--chart-6), heatmap var(--seq-1) … var(--seq-5)
+
+  Verify the @theme / @custom-variant syntax against the installed Tailwind version before changing it.
+*/
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Raw palette: light ("Day register") ---------- */
+:root {
+  --paper:        #F3EEE4;  /* page background: warm bone */
+  --raised:       #FBF8F2;  /* cards, table body, inputs */
+  --sunk:         #E9E2D4;  /* sidebar, table header, wells */
+  --rule:         #D8CFBE;  /* 1px borders and ledger lines */
+  --rule-strong:  #BFB39D;
+
+  --ink:          #1D2622;  /* primary text: green-black */
+  --ink-2:        #4A554F;  /* secondary text */
+  --ink-3:        #6B746E;  /* tertiary text: only on paper/raised */
+
+  --clay:         #B04E26;  /* THE accent: primary buttons, active nav, focus */
+  --clay-deep:    #8E3E1C;  /* hover/pressed, clay text on wash */
+  --clay-wash:    #F2DCCF;
+
+  --tide:         #3D6072;  /* data, links, info */
+  --tide-deep:    #2B4756;
+  --tide-wash:    #DCE6EA;
+
+  --moss:         #4C6838;  /* success, paid, completed */
+  --moss-wash:    #E1E8D6;
+  --saffron:      #A6720C;  /* warning icons/marks */
+  --saffron-text: #8A5E08;  /* warning text */
+  --saffron-wash: #F5E6C4;
+  --oxblood:      #9B2F2F;  /* danger, overdue, no-show */
+  --oxblood-wash: #F1D9D6;
+
+  --on-clay:      #FBF8F2;  /* text on clay buttons */
+  --focus:        #B04E26;
+
+  /* charts: categorical (in this order) */
+  --chart-1: #3D6072;  /* tide */
+  --chart-2: #B04E26;  /* clay */
+  --chart-3: #4C6838;  /* moss */
+  --chart-4: #A6720C;  /* saffron */
+  --chart-5: #6E4B5E;  /* plum */
+  --chart-6: #8C7B5F;  /* sand */
+  --chart-grid: #D8CFBE;
+  /* charts: sequential (heatmaps), low → high */
+  --seq-1: #E5E3DA;
+  --seq-2: #C3D0D2;
+  --seq-3: #93AFB9;
+  --seq-4: #5F8596;
+  --seq-5: #34596B;
+
+  --shadow-color: 29 38 34; /* ink as r g b, for shadows only */
+  --grain-opacity: 0.035;
+}
+
+/* ---------- Raw palette: dark ("Night shift") ---------- */
+.dark {
+  --paper:        #141917;
+  --raised:       #1C2320;
+  --sunk:         #0F1311;
+  --rule:         #2E3833;
+  --rule-strong:  #44504A;
+
+  --ink:          #ECE5D6;
+  --ink-2:        #B5B9AE;
+  --ink-3:        #8A918A;
+
+  --clay:         #DB7B50;
+  --clay-deep:    #E99773;
+  --clay-wash:    #3A261C;
+
+  --tide:         #86AABB;
+  --tide-deep:    #A9C4D1;
+  --tide-wash:    #1E2D34;
+
+  --moss:         #98B37C;
+  --moss-wash:    #222C1C;
+  --saffron:      #E2AB3C;
+  --saffron-text: #E2AB3C;
+  --saffron-wash: #33280F;
+  --oxblood:      #DA6F62;
+  --oxblood-wash: #3A1E1B;
+
+  --on-clay:      #141917;
+  --focus:        #DB7B50;
+
+  --chart-1: #86AABB;
+  --chart-2: #DB7B50;
+  --chart-3: #98B37C;
+  --chart-4: #E2AB3C;
+  --chart-5: #B48FA3;
+  --chart-6: #C2AE8C;
+  --chart-grid: #2E3833;
+  --seq-1: #1E2723;
+  --seq-2: #2A4049;
+  --seq-3: #3F6475;
+  --seq-4: #6A93A6;
+  --seq-5: #A9C4D1;
+
+  --shadow-color: 0 0 0;
+  --grain-opacity: 0.05;
+}
+
+/* ---------- Tailwind theme mapping ---------- */
+@theme inline {
+  /* Remove Tailwind's default colour palette entirely: only OPDesk colours exist. */
+  --color-*: initial;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-sunk: var(--sunk);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-clay: var(--clay);
+  --color-clay-deep: var(--clay-deep);
+  --color-clay-wash: var(--clay-wash);
+  --color-tide: var(--tide);
+  --color-tide-deep: var(--tide-deep);
+  --color-tide-wash: var(--tide-wash);
+  --color-moss: var(--moss);
+  --color-moss-wash: var(--moss-wash);
+  --color-saffron: var(--saffron);
+  --color-saffron-text: var(--saffron-text);
+  --color-saffron-wash: var(--saffron-wash);
+  --color-oxblood: var(--oxblood);
+  --color-oxblood-wash: var(--oxblood-wash);
+  --color-on-clay: var(--on-clay);
+  --color-focus: var(--focus);
+
+  /* Fonts: the variables are set by next/font in src/app/layout.tsx */
+  --font-display: var(--font-source-serif), "Source Serif 4", Georgia, serif;
+  --font-sans: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Type scale: UI is small and dense; display is serif and large */
+  --text-caption: 0.75rem;   --text-caption--line-height: 1rem;
+  --text-table: 0.8125rem;   --text-table--line-height: 1.25rem;
+  --text-body: 0.875rem;     --text-body--line-height: 1.375rem;
+  --text-lead: 1rem;         --text-lead--line-height: 1.5rem;
+  --text-title: 1.25rem;     --text-title--line-height: 1.75rem;
+  --text-display-s: 1.75rem; --text-display-s--line-height: 2.125rem;
+  --text-display-m: 2.5rem;  --text-display-m--line-height: 2.75rem;
+  --text-display-l: 3.5rem;  --text-display-l--line-height: 3.75rem;
+
+  /* Shape */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --shadow-hair: 0 0 0 1px var(--rule);
+  --shadow-lift: 0 1px 0 var(--rule), 0 12px 32px -16px rgb(var(--shadow-color) / 0.28);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 400ms;
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss02" 1;
+  }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+  ::selection { background: var(--clay-wash); color: var(--ink); }
+  .num, td, .tabular { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+}
+
+/* ---------- Signature utilities (gradients/raw values allowed only here) ---------- */
+@layer components {
+  /* Token ticket with perforated left/right edges */
+  .ticket-perforated {
+    background: var(--raised);
+    --perf: radial-gradient(circle 5px at 0 50%, transparent 98%, #000 100%) left / 51% 14px repeat-y,
+            radial-gradient(circle 5px at 100% 50%, transparent 98%, #000 100%) right / 51% 14px repeat-y;
+    -webkit-mask: var(--perf);
+            mask: var(--perf);
+  }
+  /* Register margin line on record pages */
+  .register-margin {
+    background-image: linear-gradient(to right, transparent 47px, var(--clay) 47px, var(--clay) 48px, transparent 48px);
+  }
+  /* Optional paper grain overlay (landing + login only) */
+  .paper-grain::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    z-index: 50;
+  }
+  /* Skeleton shimmer (the one allowed loop; disabled by reduced motion in base layer) */
+  .skeleton {
+    background: linear-gradient(90deg, var(--sunk) 0%, var(--rule) 50%, var(--sunk) 100%) 0 0 / 200% 100%;
+    animation: opdesk-shimmer 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    border-radius: var(--radius-sm);
+  }
+  @keyframes opdesk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+}

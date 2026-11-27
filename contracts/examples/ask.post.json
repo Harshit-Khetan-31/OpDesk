@@ -1,0 +1,44 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/ask",
+    "body": {
+      "question": "Which doctor had the highest no-show rate last month?"
+    }
+  },
+  "response_200": {
+    "sql": "select doctor_name,\n       round(100.0 * count(*) filter (where status = 'no_show') / count(*), 1) as no_show_pct\nfrom ai_appointments\nwhere visit_date >= date_trunc('month', current_date - interval '1 month')\n  and visit_date <  date_trunc('month', current_date)\ngroup by doctor_name\norder by no_show_pct desc\nlimit 10",
+    "columns": [
+      {
+        "name": "doctor_name",
+        "type": "text"
+      },
+      {
+        "name": "no_show_pct",
+        "type": "numeric"
+      }
+    ],
+    "rows": [
+      [
+        "Dr. Arjun Rao",
+        "17.4"
+      ],
+      [
+        "Dr. Kavya Mehta",
+        "12.9"
+      ]
+    ],
+    "chart": {
+      "kind": "bar",
+      "x": "doctor_name",
+      "y": "no_show_pct"
+    },
+    "summary": "Dr. Arjun Rao had the highest no-show rate last month at 17.4%."
+  },
+  "response_400": {
+    "error": {
+      "code": "rejected",
+      "message": "Only read-only questions about your clinic's data are allowed."
+    }
+  }
+}

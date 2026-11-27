@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/appointments",
+    "body": {
+      "patientId": "214",
+      "doctorId": "12",
+      "slotStart": "2026-12-02T10:30:00+05:30",
+      "source": "phone",
+      "reason": "Fever for 3 days"
+    }
+  },
+  "response_201": {
+    "id": "8812",
+    "patient": { "id": "214", "fullName": "Ananya Kulkarni", "mrn": "OPD-000214" },
+    "doctor": { "id": "12", "fullName": "Dr. Kavya Mehta", "room": "Room 2" },
+    "slotStart": "2026-12-02T10:30:00+05:30",
+    "slotEnd": "2026-12-02T10:45:00+05:30",
+    "visitDate": "2026-12-02",
+    "tokenNo": 14,
+    "status": "booked",
+    "source": "phone",
+    "reason": "Fever for 3 days",
+    "checkedInAt": null,
+    "calledAt": null,
+    "completedAt": null
+  },
+  "response_409": {
+    "error": { "code": "slot_taken", "message": "That slot was just taken. Pick another time.", "fields": { "slotStart": "taken" } }
+  }
+}

@@ -1,0 +1,161 @@
+# Tasks
+
+> Work one id at a time: `/task <id>`. Tick only when the acceptance criteria were **shown** to pass (`/checkpoint` does this).
+> `needs:` = dependencies. ⭐ = stretch (cut first if behind schedule). Generated from scripts/gen_tasks.py; edit the text here freely afterwards.
+> Proposed new tasks go in the "Proposed" section at the bottom. The user approves them.
+
+
+## Phase 0: Setup (Day 1)
+
+- [ ] **T0.1** Verify the scaffold and the tools  ·  needs: none  ·  prompt: `prompts/T0.1.md`
+  - ✔ Check script passes.
+  - ✔ The user confirms secrets/.env exists.
+  - ✔ Tool versions are recorded in plan/PROGRESS.md.
+- [ ] **T0.2** Start PostgreSQL and create roles and databases  ·  needs: T0.1  ·  prompt: `prompts/T0.2.md`
+  - ✔ All three roles connect.
+  - ✔ `opdesk_ai` cannot `create table` (shows a read-only error).
+  - ✔ Extensions are present in both databases (`\dx`).
+- [ ] **T0.3** Scaffold the backend (Express 5 + TypeScript)  ·  needs: T0.2  ·  prompt: `prompts/T0.3.md`
+  - ✔ `npm run dev` serves `GET /health` → `{ ok: true, db: "up" }` (show the curl output).
+  - ✔ `npm test`, `npm run typecheck` and `npm run lint` pass.
+- [ ] **T0.4** Scaffold the frontend (Next.js + Tailwind v4 + tokens + fonts)  ·  needs: T0.1  ·  prompt: `prompts/T0.4.md`
+  - ✔ `npm run dev` shows the swatch page; light and dark both work (toggle the `dark` class).
+  - ✔ `bg-blue-500` does **not** work (the default palette is removed); `bg-clay` works.
+  - ✔ `npm run build`, `lint` and `typecheck` pass.
+
+## Phase 1: Database (the core of the grade) (Days 2–6)
+
+- [ ] **T1.1** Finalize the ER diagram  ·  needs: T0.2  ·  prompt: `prompts/T1.1.md`
+  - ✔ The ER diagram renders and matches the table list.
+  - ✔ The design decisions section exists.
+- [ ] **T1.2** Normalization write-up and demo SQL  ·  needs: T1.1  ·  prompt: `prompts/T1.2.md`
+  - ✔ Running the demo SQL on a fresh DB succeeds, and the final join returns the same rows as the original (show the counts).
+  - ✔ NORMALIZATION.md has every step with FDs and example rows.
+- [ ] **T1.3** Migration runner and scripts  ·  needs: T0.3  ·  prompt: `prompts/T1.3.md`
+  - ✔ Running migrate twice is idempotent (shows "0 applied").
+  - ✔ Editing an applied migration makes the runner fail with a clear message (then revert).
+- [ ] **T1.4** Migration 001: core and tenancy tables  ·  needs: T1.1, T1.3  ·  prompt: `prompts/T1.4.md`
+  - ✔ `db:migrate` applies it; `\d+ patients` shows the constraints and policy.
+  - ✔ A DB test proves: a bad phone fails the check; a duplicate MRN in the same clinic fails; the same MRN in another clinic is allowed; with `app.clinic_id`=A, clinic B rows are invisible.
+- [ ] **T1.5** Migration 002: OPD flow (appointments to prescriptions)  ·  needs: T1.4  ·  prompt: `prompts/T1.5.md`
+  - ✔ A DB test proves overlapping appointments for the same doctor raise SQLSTATE 23P01, while a cancelled overlapping one is allowed.
+  - ✔ A second primary diagnosis on one consultation fails.
+- [ ] **T1.6** Migration 003: lab, in-patient, billing, system tables  ·  needs: T1.5  ·  prompt: `prompts/T1.6.md`
+  - ✔ A DB test proves: two active admissions on one bed fail; `invoice_items.amount` is computed; the app role cannot UPDATE/DELETE audit_log.
+- [ ] **T1.7** Migration 004: triggers  ·  needs: T1.6  ·  prompt: `prompts/T1.7.md`
+  - ✔ DB tests: adding invoice items updates totals; a payment equal to the due amount sets `paid`; overpaying raises; updating an appointment status writes an audit row with old/new JSON; `LISTEN queue_<id>` receives a notification (test with two clients).
+- [ ] **T1.8** Migration 005: functions and procedures  ·  needs: T1.7  ·  prompt: `prompts/T1.8.md`
+  - ✔ DB tests for each function, including an illegal transition rejected and booking outside schedule rejected.
+  - ✔ A concurrency test: 10 parallel `book_appointment` calls for one slot → exactly 1 success.
+- [ ] **T1.9** Migration 006: views and materialized view  ·  needs: T1.8  ·  prompt: `prompts/T1.9.md`
+  - ✔ Each view returns sensible numbers on seed data (run after T1.10; until then, test with a small fixture).
+  - ✔ `opdesk_ai` can select `ai_appointments` but not `patients` (permission denied shown).
+- [ ] **T1.10** Seed realistic data  ·  needs: T1.9  ·  prompt: `prompts/T1.10.md`
+  - ✔ `npm run db:reset && npm run db:migrate && npm run db:seed` completes in under 2 minutes; show row counts per table.
+  - ✔ The no-show rate is about 11%, there are visible peak hours, and `v_daily_revenue` has 12 months of data.
+- [ ] **T1.11** Indexes with EXPLAIN evidence  ·  needs: T1.10  ·  prompt: `prompts/T1.11.md`
+  - ✔ RESULTS.md has 4 before/after pairs with real numbers and plan node names (Seq Scan → Index/Bitmap Scan).
+- [ ] **T1.12** DBMS coverage map v1  ·  needs: T1.11  ·  prompt: `prompts/T1.12.md`
+  - ✔ No row says "TBD"; every reference exists (verify with grep).
+
+## Phase 2: Backend API (Days 7–12)
+
+- [ ] **T2.1** Backend foundation: tx helpers, SQL loader, errors, middleware  ·  needs: T1.4  ·  prompt: `prompts/T2.1.md`
+  - ✔ Unit tests for the error mapper (each SQLSTATE → code/status).
+  - ✔ A test proving `withTenant` hides other clinics' rows.
+- [ ] **T2.2** Auth: clinic signup, login, logout, me  ·  needs: T2.1  ·  prompt: `prompts/T2.2.md`
+  - ✔ API tests: signup → me works; wrong password 401; 6th rapid attempt 429; a patient token on a staff route 403.
+- [ ] **T2.3** Staff, departments, doctors, schedules, leaves, slots  ·  needs: T2.2  ·  prompt: `prompts/T2.3.md`
+  - ✔ API tests for each route including cross-tenant 404.
+  - ✔ `GET /doctors/:id/slots` marks booked slots unavailable (verified against seed data).
+- [ ] **T2.4** Patients: CRUD, search, timeline  ·  needs: T2.3  ·  prompt: `prompts/T2.4.md`
+  - ✔ API tests; a search for "ananya kulkrni" (typo) finds "Ananya Kulkarni".
+- [ ] **T2.5** Appointments and status transitions  ·  needs: T2.4  ·  prompt: `prompts/T2.5.md`
+  - ✔ API tests incl. a 20-parallel-request race → 1×201 and 19×409.
+- [ ] **T2.6** Live queue: today view, call-next, SSE stream  ·  needs: T2.5  ·  prompt: `prompts/T2.6.md`
+  - ✔ A manual demo: curl the stream in one terminal, check in a patient in another, and see the event (paste both outputs).
+  - ✔ A test for call-next ordering.
+- [ ] **T2.7** Consultations, prescriptions, lab orders, catalogs  ·  needs: T2.5  ·  prompt: `prompts/T2.7.md`
+  - ✔ API tests incl. another doctor → 403/404 and completing twice → 409.
+- [ ] **T2.8** Beds, admissions, discharge  ·  needs: T2.7  ·  prompt: `prompts/T2.8.md`
+  - ✔ API tests incl. admitting to an occupied bed → 409, and discharge creating an invoice with bed-days × rate.
+- [ ] **T2.9** Billing: invoices, payments, PDF  ·  needs: T2.7  ·  prompt: `prompts/T2.9.md`
+  - ✔ API tests; open a generated PDF and describe it (or render page 1 to PNG and look at it).
+- [ ] **T2.10** Analytics endpoints over views  ·  needs: T1.9, T2.2  ·  prompt: `prompts/T2.10.md`
+  - ✔ API tests that check numbers against a hand-computed fixture (small dataset with known answers).
+- [ ] **T2.11** Contract sweep and API test pass  ·  needs: T2.6, T2.8, T2.9, T2.10  ·  prompt: `prompts/T2.11.md`
+  - ✔ The reviewer agent reports no contract drift; the full backend test suite passes (paste the summary).
+
+## Phase 3: Design system and app shell (Days 11–13)
+
+- [ ] **T3.1** UI primitives and the /dev/ui gallery  ·  needs: T0.4  ·  prompt: `prompts/T3.1.md`
+  - ✔ /dev/ui renders with no console errors; the guard hook reports nothing; the design-critic finds no blockers.
+- [ ] **T3.2** Motion presets and chart components  ·  needs: T3.1  ·  prompt: `prompts/T3.2.md`
+  - ✔ /dev/ui shows all charts in both themes; toggling OS reduced-motion removes the animations.
+- [ ] **T3.3** API client, auth pages, app shell  ·  needs: T3.1, T2.2  ·  prompt: `prompts/T3.3.md`
+  - ✔ Log in as each seed role and see the correct nav; logout works; `/app` without a session redirects to /login.
+
+## Phase 4: Core product flows (Days 13–19)
+
+- [ ] **T4.1** Patients list and profile  ·  needs: T3.3, T2.4  ·  prompt: `prompts/T4.1.md`
+  - ✔ /ui-check /app/patients and a profile page pass.
+- [ ] **T4.2** Booking flow  ·  needs: T4.1, T2.5  ·  prompt: `prompts/T4.2.md`
+  - ✔ A booking works end to end; a forced race shows the friendly conflict message.
+- [ ] **T4.3** Reception queue and TV queue board  ·  needs: T4.2, T2.6  ·  prompt: `prompts/T4.3.md`
+  - ✔ With two browser windows, an action in one shows up in the other within 1s.
+  - ✔ /ui-check passes for both routes.
+- [ ] **T4.4** Doctor consultation screen  ·  needs: T4.3, T2.7  ·  prompt: `prompts/T4.4.md`
+  - ✔ A full consultation completes and creates an invoice; keyboard-only completion is possible.
+- [ ] **T4.5** Billing screens  ·  needs: T4.4, T2.9  ·  prompt: `prompts/T4.5.md`
+  - ✔ Partial then full payment updates status badges live.
+- [ ] **T4.6** Beds ward map, admit and discharge  ·  needs: T4.5, T2.8  ·  prompt: `prompts/T4.6.md`
+  - ✔ Admit → discharge → invoice works end to end.
+- [ ] **T4.7** Settings: departments, doctors, schedules, staff, clinic  ·  needs: T3.3, T2.3  ·  prompt: `prompts/T4.7.md`
+  - ✔ A new doctor with a schedule immediately shows slots in the booking flow.
+- [ ] **T4.8** Patient portal ⭐  ·  needs: T4.5  ·  prompt: `prompts/T4.8.md`
+  - ✔ A patient sees only their own data (try another patient's invoice id → 404).
+
+## Phase 5: Analytics dashboard (Days 19–21)
+
+- [ ] **T5.1** Owner analytics dashboard  ·  needs: T2.10, T3.2  ·  prompt: `prompts/T5.1.md`
+  - ✔ Numbers match a direct SQL query on 3 spot checks (paste them).
+  - ✔ /ui-check /app/dashboard passes.
+- [ ] **T5.2** Drill-downs and CSV export  ·  needs: T5.1  ·  prompt: `prompts/T5.2.md`
+  - ✔ The drill-down count equals the cell/bar value.
+
+## Phase 6: DBMS showcase ("Under the hood") (Days 21–22)
+
+- [ ] **T6.1** /dbms "Under the hood" page: static sections  ·  needs: T5.1, T1.12  ·  prompt: `prompts/T6.1.md`
+  - ✔ An examiner could follow the page without the report.
+- [ ] **T6.2** Live DBMS demos  ·  needs: T6.1  ·  prompt: `prompts/T6.2.md`
+  - ✔ Each demo works 3 times in a row and leaves the database unchanged (verify the counts).
+
+## Phase 7: Ask OPDesk (AI) and reminders (Days 23–25)
+
+- [ ] **T7.1** Ask OPDesk backend (NL → SQL, guarded)  ·  needs: T1.9, T2.2  ·  prompt: `prompts/T7.1.md`
+  - ✔ 10 question tests in mock mode; 10 injection attempts rejected (see red-teamer); in live mode (if the key exists) 6 suggested questions give correct answers checked against SQL.
+- [ ] **T7.2** Ask OPDesk UI  ·  needs: T7.1, T3.2  ·  prompt: `prompts/T7.2.md`
+  - ✔ /ui-check /app/ask passes; the SQL shown matches what ran.
+- [ ] **T7.3** Appointment reminders ⭐  ·  needs: T2.5  ·  prompt: `prompts/T7.3.md`
+  - ✔ In mock mode, the notifications for tomorrow's appointments move from queued to sent.
+- [ ] **T7.4** Red-team the AI and tenant isolation  ·  needs: T7.1, T2.11  ·  prompt: `prompts/T7.4.md`
+  - ✔ docs/SECURITY.md has the results table with all items passing, or listed as known limitations with reasons.
+
+## Phase 8: Polish, security, deploy, report (Days 25–28)
+
+- [ ] **T8.1** Landing page  ·  needs: T5.1  ·  prompt: `prompts/T8.1.md`
+  - ✔ /ui-check / passes; the design-critic slop test is clean.
+- [ ] **T8.2** Polish pass: states, responsiveness, accessibility  ·  needs: T4.7, T5.2, T7.2  ·  prompt: `prompts/T8.2.md`
+  - ✔ A table of routes × checks in PROGRESS.md, all ticked.
+- [ ] **T8.3** Security review and threat model  ·  needs: T7.4  ·  prompt: `prompts/T8.3.md`
+  - ✔ No open high-severity findings; backup and restore tested on the test DB.
+- [ ] **T8.4** Deploy (Neon + Render + Vercel)  ·  needs: T8.3  ·  prompt: `prompts/T8.4.md`
+  - ✔ The live URL works: login as the demo owner, book, queue, consult, bill, dashboard, ask.
+- [ ] **T8.5** College report and viva kit  ·  needs: T8.2  ·  prompt: `prompts/T8.5.md`
+  - ✔ The report has no "Planned" items left for built features; every screenshot is current.
+- [ ] **T8.6** README, demo video script, resume bullets  ·  needs: T8.4, T8.5  ·  prompt: `prompts/T8.6.md`
+  - ✔ The README renders well on GitHub; links work.
+
+## Proposed (needs user approval)
+
+_(empty)_

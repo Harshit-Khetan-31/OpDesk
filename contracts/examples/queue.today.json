@@ -1,0 +1,18 @@
+{
+  "request": { "method": "GET", "path": "/api/v1/queue/today" },
+  "response_200": {
+    "doctors": [
+      {
+        "doctorId": "12",
+        "name": "Dr. Kavya Mehta",
+        "room": "Room 2",
+        "nowServing": { "appointmentId": "8807", "tokenNo": 13, "patientName": "Rohit Nair", "since": "2026-12-02T10:41:00+05:30" },
+        "waiting": [
+          { "appointmentId": "8812", "tokenNo": 14, "patientName": "Ananya Kulkarni", "checkedInAt": "2026-12-02T10:22:00+05:30" },
+          { "appointmentId": "8815", "tokenNo": 15, "patientName": "Imran Shaikh", "checkedInAt": "2026-12-02T10:35:00+05:30" }
+        ],
+        "avgWaitMinutes": 18
+      }
+    ]
+  }
+}

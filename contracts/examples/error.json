@@ -1,0 +1,8 @@
+{
+  "shape": { "error": { "code": "string (see API.md table)", "message": "human-readable, safe to show", "fields": "optional map of field -> problem" } },
+  "examples": [
+    { "status": 400, "body": { "error": { "code": "invalid", "message": "Check the highlighted fields.", "fields": { "phone": "Enter a 10-digit Indian mobile number" } } } },
+    { "status": 404, "body": { "error": { "code": "not_found", "message": "Patient not found." } } },
+    { "status": 409, "body": { "error": { "code": "overpayment", "message": "Payment is more than the amount due (₹350.00)." } } }
+  ]
+}

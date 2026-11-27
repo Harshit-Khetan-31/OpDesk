@@ -1,0 +1,134 @@
+# OPDesk API contract (v1)
+
+> **The frontend/backend handshake.** Change this file first, then the backend, then the frontend (`/contract`).
+> Status markers: `planned` → `implemented (Tx.y)`. The backend owner updates the marker when the route ships with tests.
+
+## Conventions
+- Base URL: `NEXT_PUBLIC_API_URL` (dev `http://localhost:4000`). All paths below are prefixed with `/api/v1`.
+- Auth: the `opdesk_session` httpOnly cookie (JWT). Requests use `credentials: 'include'`. **Tenant = the clinic in the JWT.** The client never sends `clinic_id`.
+- JSON with camelCase keys. IDs are **strings** (Postgres bigint). Money is a **string** with 2 decimals (`"450.00"`). Timestamps are ISO 8601 with offset. Dates are `YYYY-MM-DD`.
+- Lists: `?limit=25&cursor=<opaque>` → `{ "items": [...], "nextCursor": "…" | null }`.
+- Errors: `{ "error": { "code": "slot_taken", "message": "That slot was just taken.", "fields": { "slotStart": "…" } } }`
+
+| HTTP | code | When |
+|---|---|---|
+| 400 | `invalid` | zod validation / check constraint failed (`fields` filled) |
+| 401 | `unauthenticated` | no or invalid session |
+| 403 | `forbidden` | role not allowed |
+| 404 | `not_found` | missing **or belongs to another clinic** (never reveal which) |
+| 409 | `conflict` / `slot_taken` / `invalid_transition` / `overpayment` | unique, exclusion, state machine, or payment trigger |
+| 429 | `rate_limited` | login / AI limits |
+| 500 | `internal` | anything else (no details leaked) |
+
+Roles: `owner`, `admin`, `receptionist`, `doctor`, `patient`. "staff" = owner, admin, receptionist, doctor.
+
+---
+
+## Auth
+| Method | Path | Roles | Body → Response | Status |
+|---|---|---|---|---|
+| POST | `/auth/signup-clinic` | public | `{ clinic: { name, slug, city, state, phone }, owner: { fullName, email, password } }` → `201 { user, clinic }` + cookie | planned |
+| POST | `/auth/login` | public | `{ clinicSlug, email, password }` → `200 { user, clinic }` + cookie · 401 · 429 | planned |
+| POST | `/auth/logout` | any | → `204`, clears cookie | planned |
+| GET | `/auth/me` | any | → `{ user: { id, fullName, email, role }, clinic: { id, name, slug, timezone } }` | planned |
+
+## Staff and setup (`owner`, `admin`)
+| Method | Path | Notes | Status |
+|---|---|---|---|
+| GET/POST | `/staff` | list / invite user `{ fullName, email, role, phone? , password }` | planned |
+| PATCH | `/staff/:id` | `{ role?, isActive? }` | planned |
+| GET/POST | `/departments` | `{ name, description? }` | planned |
+| GET/POST | `/doctors` | create = user + doctor row in one transaction `{ fullName, email, password, departmentId, medicalRegNo, qualification, consultationFee, slotMinutes, roomLabel? }` | planned |
+| GET/PATCH | `/doctors/:id` | | planned |
+| PUT | `/doctors/:id/schedule` | replace weekly schedule `{ blocks: [{ weekday, startTime: "09:30", endTime: "13:00" }] }` | planned |
+| GET/POST/DELETE | `/doctors/:id/leaves` | `{ leaveDate, reason? }` | planned |
+| GET | `/doctors/:id/slots?date=YYYY-MM-DD` | staff + patient → `{ date, slots: [{ start, end, available }] }` | planned |
+
+## Patients (staff; doctors read-only)
+| Method | Path | Notes | Status |
+|---|---|---|---|
+| GET | `/patients?q=&limit=&cursor=` | fuzzy search on name (trigram), exact on MRN/phone | planned |
+| POST | `/patients` | `{ fullName, gender, dateOfBirth, phone, email?, addressLine?, city?, pincode?, bloodGroup?, allergies?: [{ allergen, severity }] }` → `201` with generated `mrn` | planned |
+| GET | `/patients/:id` | profile + allergies + summary `{ visits, lastVisit, totalBilled, outstanding }` | planned |
+| PATCH | `/patients/:id` | | planned |
+| GET | `/patients/:id/timeline` | visits, prescriptions, lab results, invoices (newest first) | planned |
+
+## Appointments and queue
+| Method | Path | Roles | Notes | Status |
+|---|---|---|---|---|
+| GET | `/appointments?date=&doctorId=&status=` | staff | day list | planned |
+| POST | `/appointments` | staff, patient | `{ patientId, doctorId, slotStart, source, reason? }` → `201 Appointment` · 409 `slot_taken` | planned |
+| POST | `/appointments/:id/status` | staff | `{ status }`, legal transitions only, else 409 `invalid_transition` | planned |
+| GET | `/queue/today?doctorId=` | staff | `{ doctors: [{ doctorId, name, room, nowServing: Token|null, waiting: Token[], avgWaitMinutes }] }` | planned |
+| POST | `/queue/:doctorId/call-next` | receptionist, doctor | sets the next checked-in → `in_consultation` | planned |
+| GET | `/queue/stream` | staff | **SSE**: `event: queue` `data: { appointmentId, doctorId, status, tokenNo }` | planned |
+
+`Appointment = { id, patient: { id, fullName, mrn }, doctor: { id, fullName, room }, slotStart, slotEnd, visitDate, tokenNo, status, source, reason, checkedInAt, calledAt, completedAt }`
+
+## Consultations, prescriptions, lab
+| Method | Path | Roles | Notes | Status |
+|---|---|---|---|---|
+| GET | `/consultations/by-appointment/:appointmentId` | doctor, staff | consultation (or null) + patient summary + allergies + last 3 visits | planned |
+| PUT | `/consultations/by-appointment/:appointmentId` | doctor | upsert `{ chiefComplaint, notes?, vitals: {...}, diagnoses: [{ icdCode, isPrimary }], followUpDate? }` | planned |
+| PUT | `/consultations/:id/prescription` | doctor | `{ advice?, items: [{ medicineId, dose, frequency, durationDays, timing, instructions? }] }` | planned |
+| POST | `/consultations/:id/lab-orders` | doctor | `{ labTestIds: [] }` | planned |
+| POST | `/consultations/:id/complete` | doctor | status → completed, generates the OPD invoice → `{ invoiceId }` | planned |
+| GET | `/catalog/icd?q=` · `/catalog/medicines?q=` · `/lab-tests` | staff | search catalogs | planned |
+| GET | `/lab-orders?status=` | staff | worklist | planned |
+| PATCH | `/lab-orders/:id/items/:testId` | staff | `{ resultValue, isAbnormal }` | planned |
+
+## Beds and admissions
+| Method | Path | Notes | Status |
+|---|---|---|---|
+| GET | `/wards` | wards with beds and current occupant summary (ward map) | planned |
+| POST | `/admissions` | `{ patientId, bedId, admittingDoctorId, reason }` · 409 if the bed is occupied | planned |
+| POST | `/admissions/:id/discharge` | → `{ invoiceId }` (procedure, one transaction) | planned |
+
+## Billing
+| Method | Path | Notes | Status |
+|---|---|---|---|
+| GET | `/invoices?status=&from=&to=` | list | planned |
+| GET | `/invoices/:id` | invoice + items + payments + `amountPaid`, `amountDue` | planned |
+| POST | `/invoices/:id/items` | add a line (draft only) | planned |
+| POST | `/invoices/:id/issue` | draft → issued | planned |
+| POST | `/invoices/:id/payments` | `{ amount, method, reference? }` · 409 `overpayment` | planned |
+| GET | `/invoices/:id/pdf` | `application/pdf` | planned |
+
+## Analytics (`owner`, `admin`)
+All take `?from=YYYY-MM-DD&to=YYYY-MM-DD` (max 366 days) and optional `doctorId`, `departmentId`.
+| Path | Response | Source |
+|---|---|---|
+| `/analytics/kpis` | `{ revenue, revenuePrev, visits, visitsPrev, noShowRate, noShowRatePrev, avgWaitMinutes, bedOccupancy }` | views |
+| `/analytics/revenue-trend` | `{ points: [{ date, invoiced, collected }], previous: [...] }` | `v_daily_revenue` |
+| `/analytics/doctor-load` | `{ rows: [{ doctorId, name, booked, completed, noShows, avgConsultMinutes }] }` | `v_doctor_load` |
+| `/analytics/no-show-heatmap` | `{ cells: [{ weekday, hour, rate, total }] }` | `v_no_show_by_slot` |
+| `/analytics/top-diagnoses` | `{ rows: [{ icdCode, title, count, rank }] }` | `v_top_diagnoses` |
+| `/analytics/bed-occupancy` | `{ wards: [{ wardId, name, beds, occupied, rate }] }` | `v_bed_occupancy` |
+| `/analytics/outstanding` | `{ rows: [{ invoiceId, invoiceNo, patientName, due, daysOverdue }] }` | `v_outstanding_invoices` |
+| `/analytics/export.csv?report=` | CSV download | |
+
+## Ask OPDesk (`owner`, `admin`)
+| Method | Path | Notes | Status |
+|---|---|---|---|
+| POST | `/ask` | `{ question }` → `{ sql, columns: [{ name, type }], rows: [[...]], chart: { kind: "line"|"bar"|"table"|"number", x?, y? }, summary }` · 400 `rejected` with a reason · 429 | planned |
+| GET | `/ask/history` | last 20 questions for this user | planned |
+| GET | `/ask/suggestions` | 6 starter questions | planned |
+
+## Patient portal (`patient`)
+`GET /portal/me` · `GET /portal/appointments` · `POST /portal/appointments` (same rules as staff booking, source=`online`) · `GET /portal/prescriptions` · `GET /portal/invoices` · `GET /portal/invoices/:id/pdf`. Each returns only the logged-in patient's rows (RLS + `patients.user_id` check).
+
+## Audit and DBMS demo
+| Method | Path | Roles | Notes |
+|---|---|---|---|
+| GET | `/audit?table=&from=&to=` | owner | audit log list |
+| GET | `/dbms/overview` | owner (+`DEMO_MODE`) | table row counts, view list, index list |
+| POST | `/dbms/demo/concurrency` | owner + `DEMO_MODE` | fires N parallel bookings for one slot → `{ attempts, succeeded, rejected, errors: ["23P01", ...] }` |
+| POST | `/dbms/demo/rollback` | owner + `DEMO_MODE` | runs the failing discharge → `{ before, after, rolledBack: true }` |
+| POST | `/dbms/demo/explain` | owner + `DEMO_MODE` | `{ queryId }` from an allowlist → `{ planBefore, planAfter, msBefore, msAfter }` |
+| POST | `/dbms/demo/rls` | owner + `DEMO_MODE` | same query under two tenant contexts → counts |
+
+## Health
+`GET /health` → `{ ok: true, db: "up", version }` (public, outside `/api/v1`).
+
+## Changelog
+- v1 draft: initial contract (scaffold).

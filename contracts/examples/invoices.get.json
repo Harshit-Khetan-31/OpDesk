@@ -1,0 +1,25 @@
+{
+  "request": { "method": "GET", "path": "/api/v1/invoices/3301" },
+  "response_200": {
+    "id": "3301",
+    "invoiceNo": "INV-2026-003301",
+    "status": "partially_paid",
+    "patient": { "id": "214", "fullName": "Ananya Kulkarni", "mrn": "OPD-000214" },
+    "appointmentId": "8812",
+    "admissionId": null,
+    "items": [
+      { "lineNo": 1, "itemType": "consultation", "description": "Consultation, Dr. Kavya Mehta", "quantity": "1.00", "unitPrice": "500.00", "amount": "500.00" },
+      { "lineNo": 2, "itemType": "lab", "description": "Complete blood count (CBC)", "quantity": "1.00", "unitPrice": "350.00", "amount": "350.00" }
+    ],
+    "subtotal": "850.00",
+    "discount": "0.00",
+    "tax": "0.00",
+    "total": "850.00",
+    "amountPaid": "500.00",
+    "amountDue": "350.00",
+    "payments": [
+      { "id": "901", "amount": "500.00", "method": "upi", "reference": "UPI-REF-DEMO", "paidAt": "2026-12-02T11:02:00+05:30" }
+    ],
+    "issuedAt": "2026-12-02T10:58:00+05:30"
+  }
+}

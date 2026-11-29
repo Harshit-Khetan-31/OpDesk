@@ -7,11 +7,11 @@
 
 ## Phase 0: Setup (Day 1)
 
-- [ ] **T0.1** Verify the scaffold and the tools  ·  needs: none  ·  prompt: `prompts/T0.1.md`
+- [x] **T0.1** Verify the scaffold and the tools  ·  needs: none  ·  prompt: `prompts/T0.1.md`
   - ✔ Check script passes.
   - ✔ The user confirms secrets/.env exists.
   - ✔ Tool versions are recorded in plan/PROGRESS.md.
-- [ ] **T0.2** Start PostgreSQL and create roles and databases  ·  needs: T0.1  ·  prompt: `prompts/T0.2.md`
+- [x] **T0.2** Start PostgreSQL and create roles and databases  ·  needs: T0.1  ·  prompt: `prompts/T0.2.md`
   - ✔ All three roles connect.
   - ✔ `opdesk_ai` cannot `create table` (shows a read-only error).
   - ✔ Extensions are present in both databases (`\dx`).

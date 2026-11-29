@@ -6,6 +6,8 @@ secrets/*
 .env.*
 *.pem
 *.key
+# keep the committed template (must come after the .env.* rule above)
+!secrets/.env.example
 
 # --- local Claude settings ---
 .claude/settings.local.json

@@ -22,7 +22,7 @@
 | Other | transactions, ACID, rollback | `discharge_patient`, /dbms rollback demo | Planned (T1.8, T6.2) |
 | Other | concurrency control, locking | `for update` in book_appointment, `skip locked` in call-next, race demo | Planned (T1.8, T2.6, T6.2) |
 | Other | indexing + query optimization | `007_indexes.sql`, `docs/RESULTS.md` (EXPLAIN ANALYZE) | Planned (T1.11) |
-| Other | security: roles, GRANT/REVOKE, least privilege | `backend/db/bootstrap.sql`, grants in migrations | Planned (T0.2) |
+| Other | security: roles, GRANT/REVOKE, least privilege | `backend/db/bootstrap.sql`: roles opdesk_owner / opdesk_app (NOBYPASSRLS) / opdesk_ai (read-only, 3s timeout), REVOKE on databases and public schema; table grants in migrations | Roles Done (T0.2); table grants Planned (T1.4+) |
 | Other | Row-Level Security (multi-tenancy) | policies in every tenant migration | Planned (T1.4) |
 | Other | full-text / fuzzy search | `pg_trgm` index on `patients.full_name` | Planned (T1.11) |
 | Other | LISTEN / NOTIFY | `queue_notify` → SSE | Planned (T2.6) |

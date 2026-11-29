@@ -15,7 +15,7 @@
   - ✔ All three roles connect.
   - ✔ `opdesk_ai` cannot `create table` (shows a read-only error).
   - ✔ Extensions are present in both databases (`\dx`).
-- [ ] **T0.3** Scaffold the backend (Express 5 + TypeScript)  ·  needs: T0.2  ·  prompt: `prompts/T0.3.md`
+- [x] **T0.3** Scaffold the backend (Express 5 + TypeScript)  ·  needs: T0.2  ·  prompt: `prompts/T0.3.md`
   - ✔ `npm run dev` serves `GET /health` → `{ ok: true, db: "up" }` (show the curl output).
   - ✔ `npm test`, `npm run typecheck` and `npm run lint` pass.
 - [ ] **T0.4** Scaffold the frontend (Next.js + Tailwind v4 + tokens + fonts)  ·  needs: T0.1  ·  prompt: `prompts/T0.4.md`

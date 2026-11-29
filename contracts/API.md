@@ -128,7 +128,10 @@ All take `?from=YYYY-MM-DD&to=YYYY-MM-DD` (max 366 days) and optional `doctorId`
 | POST | `/dbms/demo/rls` | owner + `DEMO_MODE` | same query under two tenant contexts → counts |
 
 ## Health
-`GET /health` → `{ ok: true, db: "up", version }` (public, outside `/api/v1`).
+`GET /health` → `200 { ok: true, db: "up", version }` · `503 { ok: false, db: "down", version }` when `select 1` fails (public, outside `/api/v1`). Every response carries an `X-Request-Id` header. · implemented (T0.3)
+
+Any unknown path → `404 { error: { code: "not_found", message } }`; malformed JSON body → `400 invalid`.
 
 ## Changelog
 - v1 draft: initial contract (scaffold).
+- T0.3: `/health` 503 shape and `X-Request-Id` header added.

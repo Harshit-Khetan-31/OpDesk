@@ -17,6 +17,16 @@
 | vitest / supertest | 5.1.2 / 7.3.2 | vitest sets `NODE_ENV=test`, so env.ts picks `DATABASE_URL_TEST`; `defineConfig` from `vitest/config`; `fileParallelism: false` | test run | 2026-11-29 |
 | eslint / typescript-eslint | 10.16.0 / 8.74.0 | Flat config: `defineConfig` from `eslint/config`, `tseslint.configs.recommended`, `@eslint/js` 10.0.1 | `npm run lint` | 2026-11-29 |
 | @faker-js/faker | 10.6.0 | installed for seeds (T1.10) | package.json | 2026-11-29 |
+| next | 16.4.6 | create-next-app enables `cacheComponents` + `partialPrefetching` and compiles CSS with the `@tailwindcss/turbopack` loader (no postcss.config). `LayoutProps<"/">` / `PageProps` are generated global types: run `next typegen` before `tsc` on a clean checkout (our `typecheck` script does). Bundled docs live in `node_modules/next/dist/docs/` and frontend/AGENTS.md (rewritten by `next dev`) says to read them | generated files, `next --help` | 2026-11-29 |
+| react / react-dom | 19.3.0 | installed by create-next-app | package.json | 2026-11-29 |
+| tailwindcss / @tailwindcss/turbopack | 4.3.3 | `@import "tailwindcss"`, `@custom-variant dark (&:where(.dark, .dark *))`, `@theme inline { --color-*: initial; … }` all work: compiling globals.css gives no CSS for `bg-blue-500`/`text-indigo-600`/`bg-zinc-100` and `.bg-clay { background-color: var(--clay) }`. Arbitrary var shorthand `duration-(--duration-fast)` | @tailwindcss/node `compile()` probe | 2026-11-29 |
+| next/font/google | (next 16.4.6) | `Source_Serif_4` (weight optional, variable), `IBM_Plex_Sans` (weight optional, 100–700), `IBM_Plex_Mono` (**weight required**, 100–700); option `variable: "--font-…"` | font/google/index.d.ts | 2026-11-29 |
+| @next/env | 16.4.6 | `loadEnvConfig(dir, dev?, log?, forceReload?, onReload?)` → `{ combinedEnv, parsedEnv, loadedEnvFiles }`; we call it with `../secrets` in next.config.ts | dist/index.d.ts | 2026-11-29 |
+| eslint (frontend) / eslint-config-next | 9.39.5 / 16.4.6 | Flat config with `eslint-config-next/core-web-vitals` + `/typescript`; `next lint` is gone, script is `eslint .` | eslint.config.mjs | 2026-11-29 |
+| typescript (frontend) | 5.9.3 | Frontend stays on create-next-app's TS 5.9 (backend uses 6.0.3) | package.json | 2026-11-29 |
+| motion, @phosphor-icons/react, @tanstack/react-query, react-hook-form, zod, @hookform/resolvers | 14.14.0, 2.1.10, 5.108.4, 7.92.0, 4.6.7, 7.0.9 | installed; APIs to verify when first used (T3.x) | package.json | 2026-11-29 |
+| clsx, tailwind-merge, sonner, cmdk, date-fns, recharts | 2.1.1, 3.7.1, 2.0.8, 1.1.1, 4.4.0, 3.11.2 | installed; APIs to verify when first used | package.json | 2026-11-29 |
+| Headless Chrome (screenshots) | system Chrome | `--window-size` cannot go below 500px wide (`innerWidth` stays 500); for a 390px check, load the page in a 390px iframe | `--dump-dom` probe | 2026-11-29 |
 
 ## To verify when reached
 - Next.js: async `params`/`cookies()` in the installed version; `next/font/google` names `Source_Serif_4`, `IBM_Plex_Sans`, `IBM_Plex_Mono`.

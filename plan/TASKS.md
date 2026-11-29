@@ -88,7 +88,11 @@
 
 ## Phase 3: Design system and app shell (Days 11–13)
 
-- [ ] **T3.1** UI primitives and the /dev/ui gallery  ·  needs: T0.4  ·  prompt: `prompts/T3.1.md`
+- [ ] **T3.0** Design direction v2: research, rules and prototype  ·  needs: T0.4  ·  prompt: `prompts/T3.0.md`  (approved 2026-11-29, D-007)
+  - ✔ Moodboard with screenshots of the reference sites and what to borrow from each.
+  - ✔ `.claude/skills/opdesk-design/SKILL.md` updated with the two-zone rules, 3D/motion rules, performance budget and reduced-motion fallback.
+  - ✔ The user approves a clickable prototype of the landing hero before T3.1 starts.
+- [ ] **T3.1** UI primitives and the /dev/ui gallery  ·  needs: T0.4, T3.0  ·  prompt: `prompts/T3.1.md`
   - ✔ /dev/ui renders with no console errors; the guard hook reports nothing; the design-critic finds no blockers.
 - [ ] **T3.2** Motion presets and chart components  ·  needs: T3.1  ·  prompt: `prompts/T3.2.md`
   - ✔ /dev/ui shows all charts in both themes; toggling OS reduced-motion removes the animations.
@@ -158,4 +162,4 @@
 
 ## Proposed (needs user approval)
 
-_(empty)_
+_(empty; T3.0 was approved and moved into Phase 3)_

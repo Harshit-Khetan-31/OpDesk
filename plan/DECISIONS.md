@@ -23,3 +23,9 @@ Format: `## D-NNN Title (date)`, then **Decision**, **Why**, **Alternatives cons
 
 ## D-006 Timeline assumption: 4 weeks, solo, Windows (2026-11-28)
 The user didn't specify. Change PLAN.md if wrong.
+
+## D-007 Design direction v2: immersive public pages, minimal working app (2026-11-29)
+**Decision:** Keep the Bone and Ink colours and fonts. Make the public/showcase pages (landing, auth, /dbms, TV board) bold and interactive with a 3D centrepiece and scroll-driven motion, in the spirit of the user's reference (whackiest-2026.vercel.app) and Squarespace; keep the working app minimal, fast and interactive without heavy 3D. Research, rules and an approved prototype come first, in T3.0 at the start of Phase 3. Details: PLAN.md "Design direction v2".
+**Why:** The user wants an attractive, interactive and easy site. 3D impresses on pages people look at; it slows down pages people work in all day.
+**Alternatives considered:** 3D everywhere (slow on clinic PCs, distracting); keep the original calm-only direction (the user found it too plain); a new palette (the user likes the current one).
+**Effect on existing rules:** The design skill's motion rules (no parallax, no decorative loops) will be relaxed **for the public zone only** in T3.0, with a performance budget and a reduced-motion fallback.

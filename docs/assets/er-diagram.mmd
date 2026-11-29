@@ -1,0 +1,187 @@
+erDiagram
+  %% ---------- tenancy ----------
+  CLINICS ||--o{ CLINIC_COUNTERS : "numbers"
+  CLINICS ||--o{ USERS : "employs"
+  CLINICS ||--o{ DEPARTMENTS : "has"
+  CLINICS ||--o{ PATIENTS : "registers"
+  CLINICS ||--o{ LAB_TESTS : "prices"
+  CLINICS ||--o{ WARDS : "has"
+  CLINICS ||--o{ AUDIT_LOG : "records"
+  %% ---------- staff ----------
+  USERS ||--o| DOCTORS : "is a (specialization)"
+  USERS |o--o| PATIENTS : "portal login"
+  DEPARTMENTS ||--o{ DOCTORS : "contains"
+  DOCTORS ||--o{ DOCTOR_SCHEDULES : "works"
+  DOCTORS ||--o{ DOCTOR_LEAVES : "takes"
+  %% ---------- OPD flow ----------
+  PATIENTS ||--o{ PATIENT_ALLERGIES : "has"
+  PATIENTS ||--o{ APPOINTMENTS : "books"
+  DOCTORS ||--o{ APPOINTMENTS : "attends"
+  USERS |o--o{ APPOINTMENTS : "booked by"
+  APPOINTMENTS ||--o| CONSULTATIONS : "results in"
+  CONSULTATIONS ||--o{ CONSULTATION_DIAGNOSES : "records"
+  ICD_CODES ||--o{ CONSULTATION_DIAGNOSES : "classifies"
+  CONSULTATIONS ||--o| PRESCRIPTIONS : "produces"
+  PRESCRIPTIONS ||--|{ PRESCRIPTION_ITEMS : "contains (weak)"
+  MEDICINES ||--o{ PRESCRIPTION_ITEMS : "prescribed as"
+  %% ---------- lab ----------
+  CONSULTATIONS ||--o{ LAB_ORDERS : "orders"
+  LAB_ORDERS ||--|{ LAB_ORDER_ITEMS : "contains"
+  LAB_TESTS ||--o{ LAB_ORDER_ITEMS : "performed as"
+  %% ---------- in-patient ----------
+  WARDS ||--o{ BEDS : "contains"
+  BEDS ||--o{ ADMISSIONS : "occupied by"
+  PATIENTS ||--o{ ADMISSIONS : "admitted"
+  DOCTORS ||--o{ ADMISSIONS : "admits"
+  %% ---------- billing ----------
+  PATIENTS ||--o{ INVOICES : "billed"
+  APPOINTMENTS |o--o| INVOICES : "billed by"
+  ADMISSIONS |o--o| INVOICES : "billed by"
+  INVOICES ||--|{ INVOICE_ITEMS : "lines (weak)"
+  INVOICES ||--o{ PAYMENTS : "paid by"
+  USERS ||--o{ PAYMENTS : "received by"
+  %% ---------- system ----------
+  PATIENTS ||--o{ NOTIFICATIONS : "receives"
+  APPOINTMENTS |o--o{ NOTIFICATIONS : "reminds"
+  USERS ||--o{ AI_QUERY_LOG : "asks"
+
+  CLINICS { bigint id PK
+    text slug UK
+    text name
+    text timezone }
+  CLINIC_COUNTERS { bigint clinic_id PK,FK
+    text counter_name PK
+    bigint last_value }
+  USERS { bigint id PK
+    bigint clinic_id FK
+    text email "UK with clinic_id"
+    text role
+    boolean is_active }
+  DEPARTMENTS { bigint id PK
+    bigint clinic_id FK
+    text name "UK with clinic_id" }
+  DOCTORS { bigint user_id PK,FK
+    bigint clinic_id FK
+    bigint department_id FK
+    text medical_reg_no "UK with clinic_id"
+    numeric consultation_fee
+    smallint slot_minutes }
+  DOCTOR_SCHEDULES { bigint id PK
+    bigint clinic_id FK
+    bigint doctor_id FK
+    smallint weekday
+    time start_time "no overlap per doctor+weekday"
+    time end_time }
+  DOCTOR_LEAVES { bigint id PK
+    bigint clinic_id FK
+    bigint doctor_id FK
+    date leave_date "UK with doctor_id" }
+  PATIENTS { bigint id PK
+    bigint clinic_id FK
+    bigint user_id FK,UK
+    text mrn "UK with clinic_id"
+    text full_name
+    date date_of_birth
+    text phone }
+  PATIENT_ALLERGIES { bigint patient_id PK,FK
+    text allergen PK
+    bigint clinic_id FK
+    text severity }
+  APPOINTMENTS { bigint id PK
+    bigint clinic_id FK
+    bigint patient_id FK
+    bigint doctor_id FK
+    bigint booked_by FK
+    timestamptz slot_start "no overlap per doctor"
+    timestamptz slot_end
+    date visit_date
+    integer token_no "UK doctor+day"
+    text status }
+  CONSULTATIONS { bigint id PK
+    bigint clinic_id FK
+    bigint appointment_id FK,UK
+    text chief_complaint }
+  CONSULTATION_DIAGNOSES { bigint consultation_id PK,FK
+    text icd_code PK,FK
+    bigint clinic_id FK
+    boolean is_primary "one per consultation" }
+  ICD_CODES { text code PK
+    text title
+    text chapter }
+  PRESCRIPTIONS { bigint id PK
+    bigint clinic_id FK
+    bigint consultation_id FK,UK
+    text advice }
+  PRESCRIPTION_ITEMS { bigint prescription_id PK,FK
+    smallint line_no PK
+    bigint clinic_id FK
+    bigint medicine_id FK
+    text frequency }
+  MEDICINES { bigint id PK
+    text generic_name
+    text brand_name
+    text strength }
+  LAB_TESTS { bigint id PK
+    bigint clinic_id FK
+    text code "UK with clinic_id"
+    numeric price }
+  LAB_ORDERS { bigint id PK
+    bigint clinic_id FK
+    bigint consultation_id FK
+    text status }
+  LAB_ORDER_ITEMS { bigint lab_order_id PK,FK
+    bigint lab_test_id PK,FK
+    bigint clinic_id FK
+    numeric price_at_order }
+  WARDS { bigint id PK
+    bigint clinic_id FK
+    text name
+    numeric daily_rate }
+  BEDS { bigint id PK
+    bigint clinic_id FK
+    bigint ward_id FK
+    text bed_code "UK with ward_id" }
+  ADMISSIONS { bigint id PK
+    bigint clinic_id FK
+    bigint patient_id FK
+    bigint bed_id FK
+    bigint admitting_doctor_id FK
+    timestamptz admitted_at
+    timestamptz discharged_at }
+  INVOICES { bigint id PK
+    bigint clinic_id FK
+    text invoice_no "UK with clinic_id"
+    bigint patient_id FK
+    bigint appointment_id FK,UK
+    bigint admission_id FK,UK
+    text status
+    numeric total }
+  INVOICE_ITEMS { bigint invoice_id PK,FK
+    smallint line_no PK
+    bigint clinic_id FK
+    numeric quantity
+    numeric unit_price
+    numeric amount "generated" }
+  PAYMENTS { bigint id PK
+    bigint clinic_id FK
+    bigint invoice_id FK
+    bigint received_by FK
+    numeric amount
+    text method }
+  NOTIFICATIONS { bigint id PK
+    bigint clinic_id FK
+    bigint patient_id FK
+    bigint appointment_id FK
+    text channel
+    text status }
+  AUDIT_LOG { bigint id PK
+    bigint clinic_id FK
+    text table_name
+    char action
+    jsonb old_row
+    jsonb new_row }
+  AI_QUERY_LOG { bigint id PK
+    bigint clinic_id FK
+    bigint user_id FK
+    text question
+    text status }

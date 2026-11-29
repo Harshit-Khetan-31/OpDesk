@@ -1,8 +1,8 @@
 # Progress
 
-**Last updated:** 2026-11-29 (T0.4 done, Phase 0 complete)
+**Last updated:** 2026-11-29 (T1.1 done)
 **Current phase:** 1 Database
-**Next:** T1.1, finalize the ER diagram (`/task T1.1`). T1.3 (migration runner) is also unblocked.
+**Next:** T1.2, normalization write-up and demo SQL (`/task T1.2`). T1.3 (migration runner) is also unblocked.
 
 ## Done
 - Scaffold: CLAUDE.md, .claude (agents, commands, skills, hooks), plan, prompts (52 tasks), contracts v1 draft, docs (data model, API notes, coverage map), design tokens.
@@ -10,6 +10,8 @@
 - **T0.2** Roles and databases: `backend/db/bootstrap.sql` + `run-bootstrap.ps1` / `verify-roles.ps1` (passwords read from secrets/.env by the script, via psql `getenv`). User ran both; output: opdesk_owner, opdesk_app, opdesk_ai connect to `opdesk` and opdesk_owner to `opdesk_test`; opdesk_ai shows read_only=on, statement_timeout=3s; `create table` as opdesk_ai fails "cannot execute CREATE TABLE in a read-only transaction"; all three roles rolsuper=f, rolbypassrls=f; btree_gist 1.7, pg_trgm 1.6, pgcrypto 1.3 in both databases.
 - **T0.3** Backend skeleton (Express 5.3 + TypeScript 6, ESM): `npm run dev` + `curl -i localhost:4000/health` → `200 {"ok":true,"db":"up","version":"0.1.0"}` with helmet headers and `X-Request-Id`; `npm test` 5/5 passed (health up, health 503 when the DB fails, 404 shape, bad JSON 400); typecheck and lint exit 0; `npm run build` emits dist/.
 - **T0.4** Frontend skeleton (Next.js 16.4.6, React 19.3, Tailwind 4.3.3): `npm run dev` → `GET / 200` showing the swatch page; screenshots at 1440px and 390px checked (both palettes render, no horizontal overflow). Tailwind compile probe: `bg-blue-500`, `text-indigo-600`, `bg-zinc-100` → no CSS; `bg-clay` → `background-color: var(--clay)`. `npm run typecheck` (from a clean `.next`), `lint` and `build` exit 0.
+- **T1.1** ER diagram finalized: `docs/assets/er-diagram.svg` rendered with mermaid-cli (system Chrome); a check found all 28 table names in the SVG and no syntax error; the preview image was inspected. DATA-MODEL.md gained §2a (cardinality + participation for every relationship) and §8 (16 design decisions). Fixes made in review: added the 3 missing entities (clinic_counters, audit_log, ai_query_log) and 7 missing relationships; same-clinic composite FKs; MRN from the locked counter (not a sequence); `visit_date` in the clinic's timezone with `unique (doctor_id, visit_date, token_no)`; removed the contradictory doctor_id/patient_id on consultations; `timerange` exclusion for overlapping schedules; emails lower-cased with a check (no citext); two `security definer` functions for signup and login (RLS blocks them otherwise).
+- Design direction v2 recorded (PLAN.md section, D-007, new task T3.0 before T3.1).
 
 ## In progress
 _(nothing)_

@@ -19,40 +19,230 @@
 (`schema_migrations` is bookkeeping and isn't counted in the 28.)
 
 ## 2. ER diagram
+Rendered file: `docs/assets/er-diagram.svg` (generated from the block below; re-render after any change, see §9).
+All 28 tables are drawn with their keys. Every table marked `T` in §4 also has `clinic_id → clinics`; to keep the diagram readable, only the top-level tenant links from `CLINICS` are drawn.
+
 ```mermaid
 erDiagram
-  CLINICS ||--o{ USERS : employs
-  CLINICS ||--o{ DEPARTMENTS : has
-  CLINICS ||--o{ PATIENTS : registers
-  CLINICS ||--o{ WARDS : has
+  %% ---------- tenancy ----------
+  CLINICS ||--o{ CLINIC_COUNTERS : "numbers"
+  CLINICS ||--o{ USERS : "employs"
+  CLINICS ||--o{ DEPARTMENTS : "has"
+  CLINICS ||--o{ PATIENTS : "registers"
+  CLINICS ||--o{ LAB_TESTS : "prices"
+  CLINICS ||--o{ WARDS : "has"
+  CLINICS ||--o{ AUDIT_LOG : "records"
+  %% ---------- staff ----------
   USERS ||--o| DOCTORS : "is a (specialization)"
   USERS |o--o| PATIENTS : "portal login"
-  DEPARTMENTS ||--o{ DOCTORS : contains
-  DOCTORS ||--o{ DOCTOR_SCHEDULES : works
-  DOCTORS ||--o{ DOCTOR_LEAVES : takes
-  PATIENTS ||--o{ PATIENT_ALLERGIES : has
-  PATIENTS ||--o{ APPOINTMENTS : books
-  DOCTORS ||--o{ APPOINTMENTS : attends
+  DEPARTMENTS ||--o{ DOCTORS : "contains"
+  DOCTORS ||--o{ DOCTOR_SCHEDULES : "works"
+  DOCTORS ||--o{ DOCTOR_LEAVES : "takes"
+  %% ---------- OPD flow ----------
+  PATIENTS ||--o{ PATIENT_ALLERGIES : "has"
+  PATIENTS ||--o{ APPOINTMENTS : "books"
+  DOCTORS ||--o{ APPOINTMENTS : "attends"
+  USERS |o--o{ APPOINTMENTS : "booked by"
   APPOINTMENTS ||--o| CONSULTATIONS : "results in"
-  CONSULTATIONS ||--o{ CONSULTATION_DIAGNOSES : records
-  ICD_CODES ||--o{ CONSULTATION_DIAGNOSES : classifies
-  CONSULTATIONS ||--o| PRESCRIPTIONS : produces
+  CONSULTATIONS ||--o{ CONSULTATION_DIAGNOSES : "records"
+  ICD_CODES ||--o{ CONSULTATION_DIAGNOSES : "classifies"
+  CONSULTATIONS ||--o| PRESCRIPTIONS : "produces"
   PRESCRIPTIONS ||--|{ PRESCRIPTION_ITEMS : "contains (weak)"
   MEDICINES ||--o{ PRESCRIPTION_ITEMS : "prescribed as"
-  CONSULTATIONS ||--o{ LAB_ORDERS : orders
-  LAB_ORDERS ||--|{ LAB_ORDER_ITEMS : contains
+  %% ---------- lab ----------
+  CONSULTATIONS ||--o{ LAB_ORDERS : "orders"
+  LAB_ORDERS ||--|{ LAB_ORDER_ITEMS : "contains"
   LAB_TESTS ||--o{ LAB_ORDER_ITEMS : "performed as"
-  WARDS ||--o{ BEDS : contains
+  %% ---------- in-patient ----------
+  WARDS ||--o{ BEDS : "contains"
   BEDS ||--o{ ADMISSIONS : "occupied by"
-  PATIENTS ||--o{ ADMISSIONS : admitted
-  DOCTORS ||--o{ ADMISSIONS : admits
-  PATIENTS ||--o{ INVOICES : billed
+  PATIENTS ||--o{ ADMISSIONS : "admitted"
+  DOCTORS ||--o{ ADMISSIONS : "admits"
+  %% ---------- billing ----------
+  PATIENTS ||--o{ INVOICES : "billed"
   APPOINTMENTS |o--o| INVOICES : "billed by"
   ADMISSIONS |o--o| INVOICES : "billed by"
   INVOICES ||--|{ INVOICE_ITEMS : "lines (weak)"
   INVOICES ||--o{ PAYMENTS : "paid by"
-  APPOINTMENTS ||--o{ NOTIFICATIONS : reminds
+  USERS ||--o{ PAYMENTS : "received by"
+  %% ---------- system ----------
+  PATIENTS ||--o{ NOTIFICATIONS : "receives"
+  APPOINTMENTS |o--o{ NOTIFICATIONS : "reminds"
+  USERS ||--o{ AI_QUERY_LOG : "asks"
+
+  CLINICS { bigint id PK
+    text slug UK
+    text name
+    text timezone }
+  CLINIC_COUNTERS { bigint clinic_id PK,FK
+    text counter_name PK
+    bigint last_value }
+  USERS { bigint id PK
+    bigint clinic_id FK
+    text email "UK with clinic_id"
+    text role
+    boolean is_active }
+  DEPARTMENTS { bigint id PK
+    bigint clinic_id FK
+    text name "UK with clinic_id" }
+  DOCTORS { bigint user_id PK,FK
+    bigint clinic_id FK
+    bigint department_id FK
+    text medical_reg_no "UK with clinic_id"
+    numeric consultation_fee
+    smallint slot_minutes }
+  DOCTOR_SCHEDULES { bigint id PK
+    bigint clinic_id FK
+    bigint doctor_id FK
+    smallint weekday
+    time start_time "no overlap per doctor+weekday"
+    time end_time }
+  DOCTOR_LEAVES { bigint id PK
+    bigint clinic_id FK
+    bigint doctor_id FK
+    date leave_date "UK with doctor_id" }
+  PATIENTS { bigint id PK
+    bigint clinic_id FK
+    bigint user_id FK,UK
+    text mrn "UK with clinic_id"
+    text full_name
+    date date_of_birth
+    text phone }
+  PATIENT_ALLERGIES { bigint patient_id PK,FK
+    text allergen PK
+    bigint clinic_id FK
+    text severity }
+  APPOINTMENTS { bigint id PK
+    bigint clinic_id FK
+    bigint patient_id FK
+    bigint doctor_id FK
+    bigint booked_by FK
+    timestamptz slot_start "no overlap per doctor"
+    timestamptz slot_end
+    date visit_date
+    integer token_no "UK doctor+day"
+    text status }
+  CONSULTATIONS { bigint id PK
+    bigint clinic_id FK
+    bigint appointment_id FK,UK
+    text chief_complaint }
+  CONSULTATION_DIAGNOSES { bigint consultation_id PK,FK
+    text icd_code PK,FK
+    bigint clinic_id FK
+    boolean is_primary "one per consultation" }
+  ICD_CODES { text code PK
+    text title
+    text chapter }
+  PRESCRIPTIONS { bigint id PK
+    bigint clinic_id FK
+    bigint consultation_id FK,UK
+    text advice }
+  PRESCRIPTION_ITEMS { bigint prescription_id PK,FK
+    smallint line_no PK
+    bigint clinic_id FK
+    bigint medicine_id FK
+    text frequency }
+  MEDICINES { bigint id PK
+    text generic_name
+    text brand_name
+    text strength }
+  LAB_TESTS { bigint id PK
+    bigint clinic_id FK
+    text code "UK with clinic_id"
+    numeric price }
+  LAB_ORDERS { bigint id PK
+    bigint clinic_id FK
+    bigint consultation_id FK
+    text status }
+  LAB_ORDER_ITEMS { bigint lab_order_id PK,FK
+    bigint lab_test_id PK,FK
+    bigint clinic_id FK
+    numeric price_at_order }
+  WARDS { bigint id PK
+    bigint clinic_id FK
+    text name
+    numeric daily_rate }
+  BEDS { bigint id PK
+    bigint clinic_id FK
+    bigint ward_id FK
+    text bed_code "UK with ward_id" }
+  ADMISSIONS { bigint id PK
+    bigint clinic_id FK
+    bigint patient_id FK
+    bigint bed_id FK
+    bigint admitting_doctor_id FK
+    timestamptz admitted_at
+    timestamptz discharged_at }
+  INVOICES { bigint id PK
+    bigint clinic_id FK
+    text invoice_no "UK with clinic_id"
+    bigint patient_id FK
+    bigint appointment_id FK,UK
+    bigint admission_id FK,UK
+    text status
+    numeric total }
+  INVOICE_ITEMS { bigint invoice_id PK,FK
+    smallint line_no PK
+    bigint clinic_id FK
+    numeric quantity
+    numeric unit_price
+    numeric amount "generated" }
+  PAYMENTS { bigint id PK
+    bigint clinic_id FK
+    bigint invoice_id FK
+    bigint received_by FK
+    numeric amount
+    text method }
+  NOTIFICATIONS { bigint id PK
+    bigint clinic_id FK
+    bigint patient_id FK
+    bigint appointment_id FK
+    text channel
+    text status }
+  AUDIT_LOG { bigint id PK
+    bigint clinic_id FK
+    text table_name
+    char action
+    jsonb old_row
+    jsonb new_row }
+  AI_QUERY_LOG { bigint id PK
+    bigint clinic_id FK
+    bigint user_id FK
+    text question
+    text status }
 ```
+
+### 2a. Relationships: cardinality and participation
+"Total" means every row on that side must take part (enforced by `not null` FK or by a rule noted in the last column); "partial" means it may not.
+
+| Relationship | Cardinality | Participation (left side / right side) | Enforced by |
+|---|---|---|---|
+| clinics – users, departments, patients, wards, lab_tests | 1 : N | partial / total | `clinic_id not null` FK |
+| users – doctors (specialization) | 1 : 0..1 | partial / total | `doctors.user_id` is PK and FK |
+| users – patients (portal login) | 0..1 : 0..1 | partial / partial | `patients.user_id` null + unique |
+| departments – doctors | 1 : N | partial / total | `department_id not null` |
+| doctors – doctor_schedules, doctor_leaves | 1 : N | partial / total | FK not null |
+| patients – patient_allergies | 1 : N | partial / total | composite PK (patient_id, allergen) |
+| patients – appointments | 1 : N | partial / total | FK not null |
+| doctors – appointments | 1 : N | partial / total | FK not null; exclusion constraint for overlaps |
+| users – appointments (booked by) | 0..1 : N | partial / partial | `booked_by` null for online bookings |
+| appointments – consultations | 1 : 0..1 | partial / total | `consultations.appointment_id` unique not null |
+| consultations – icd_codes (via consultation_diagnoses) | M : N | partial / partial | junction table, composite PK |
+| consultations – prescriptions | 1 : 0..1 | partial / total | `prescriptions.consultation_id` unique not null |
+| prescriptions – prescription_items (weak) | 1 : 1..N | total / total | composite PK (prescription_id, line_no); "at least one item" is checked by the API transaction that writes them |
+| prescription_items – medicines | N : 1 | total / partial | FK not null |
+| consultations – lab_orders | 1 : N | partial / total | FK not null |
+| lab_orders – lab_tests (via lab_order_items) | M : N | total / partial | junction table, composite PK |
+| wards – beds | 1 : N | partial / total | FK not null |
+| beds – admissions | 1 : N over time, **1 : 0..1 at a time** | partial / total | partial unique index on bed where not discharged |
+| patients, doctors – admissions | 1 : N | partial / total | FK not null |
+| patients – invoices | 1 : N | partial / total | FK not null |
+| appointments – invoices, admissions – invoices | 0..1 : 0..1 | partial / partial | unique nullable FKs + `num_nonnulls(...) <= 1` |
+| invoices – invoice_items (weak) | 1 : 1..N | total / total | composite PK (invoice_id, line_no) |
+| invoices – payments | 1 : N | partial / total | FK not null; overpayment trigger |
+| users – payments (received by) | 1 : N | partial / total | FK not null |
+| patients – notifications, appointments – notifications | 1 : N, 0..1 : N | partial / total, partial / partial | FK not null / null |
+| users – ai_query_log | 1 : N | partial / total | FK not null |
 
 **Relationship types shown:** 1:1 (`users`–`doctors`, `appointments`–`consultations`), 1:N (most), M:N via junction tables (`consultations`–`icd_codes` via `consultation_diagnoses`, `prescriptions`–`medicines` via `prescription_items`, `lab_orders`–`lab_tests` via `lab_order_items`), weak entities (`prescription_items`, `invoice_items`, identified by parent + `line_no`), specialization (`users` → `doctors`; role column for receptionist/admin/owner/patient), a multivalued attribute normalized out (`patient_allergies`).
 
@@ -77,6 +267,8 @@ erDiagram
 ## 4. Tables
 Notation: **PK**, FK → target, `T` = tenant table (has `clinic_id`, RLS policy, `clinic_id` index). Every table has `created_at timestamptz not null default now()`; mutable ones have `updated_at`.
 
+**Same-clinic foreign keys (rule for every `T` table, decided in T1.1):** a plain FK such as `patient_id → patients(id)` is checked by Postgres *without* RLS, so a bug could link clinic A's appointment to clinic B's patient. To make that impossible, every tenant parent gets `unique (clinic_id, id)` (for `doctors`: `unique (clinic_id, user_id)`), and every tenant child references it **with both columns**: `foreign key (clinic_id, patient_id) references patients (clinic_id, id)`. The tables below list FKs by their single column for readability; the migrations use the composite form. FKs to global catalogs (`icd_codes`, `medicines`) and to `clinics` itself stay single-column.
+
 ### Platform
 **clinics** (not RLS-scoped by `clinic_id`; its policy is `id = app.clinic_id`)
 | column | type | rules |
@@ -97,7 +289,7 @@ Notation: **PK**, FK → target, `T` = tenant table (has `clinic_id`, RLS policy
 |---|---|---|
 | id | bigint identity | PK |
 | clinic_id | bigint | FK → clinics, not null |
-| email | citext or text lower-cased | not null; unique (`clinic_id`, `email`) |
+| email | text | not null; check `email = lower(email)` (stored lower-cased, so no `citext` extension is needed); unique (`clinic_id`, `email`) |
 | password_hash | text | not null (bcrypt) |
 | full_name | text | not null |
 | phone | text | null, check |
@@ -121,7 +313,8 @@ Notation: **PK**, FK → target, `T` = tenant table (has `clinic_id`, RLS policy
 | room_label | text | null ("Room 2") |
 | experience_years | smallint | check 0–60 |
 
-**doctor_schedules** `T`: id PK, clinic_id, doctor_id → doctors, weekday smallint (0=Sun…6, check 0–6), start_time time, end_time time (check end > start); unique (doctor_id, weekday, start_time).
+**doctor_schedules** `T`: id PK, clinic_id, doctor_id → doctors, weekday smallint (0=Sun…6, check 0–6), start_time time, end_time time (check end > start).
+- **No overlapping sessions** for one doctor on one weekday (a doctor may work 10:00–13:00 and 17:00–20:00, but not 10:00–13:00 and 12:00–14:00). A unique key on `start_time` cannot catch overlaps, so migration 001 creates a user-defined range type `create type timerange as range (subtype = time)` and the constraint `doctor_schedules_no_overlap_excl exclude using gist (doctor_id with =, weekday with =, timerange(start_time, end_time, '[)') with &&)`.
 
 **doctor_leaves** `T`: id PK, clinic_id, doctor_id, leave_date date, reason; unique (doctor_id, leave_date).
 
@@ -132,7 +325,7 @@ Notation: **PK**, FK → target, `T` = tenant table (has `clinic_id`, RLS policy
 | id | bigint identity | PK |
 | clinic_id | bigint | FK |
 | user_id | bigint | null, unique, FK → users (portal login) |
-| mrn | text | not null; unique (clinic_id, mrn); format `OPD-000123`, generated by a sequence-backed default function per clinic |
+| mrn | text | not null; unique (clinic_id, mrn); format `OPD-000123`; assigned by `next_mrn(clinic_id)`, which locks the clinic's `clinic_counters` row, so numbers are per clinic and gap-free (a Postgres sequence would be global and can leave gaps after a rollback) |
 | full_name | text | not null; GIN trigram index |
 | gender | gender | not null |
 | date_of_birth | date | not null, check ≤ current_date |
@@ -154,8 +347,8 @@ PK (patient_id, allergen); clinic_id; severity allergy_severity; notes.
 | patient_id | bigint | FK → patients |
 | doctor_id | bigint | FK → doctors(user_id) |
 | slot_start, slot_end | timestamptz | not null, check slot_end > slot_start |
-| token_no | integer | not null; unique (doctor_id, (slot_start at time zone 'Asia/Kolkata')::date, token_no) via unique index on an immutable expression or a stored `visit_date date` column (**use `visit_date`**, filled by `book_appointment`) |
-| visit_date | date | not null |
+| token_no | integer | not null, > 0; **unique (doctor_id, visit_date, token_no)** (`appointments_token_uniq`) |
+| visit_date | date | not null; the slot's date in the **clinic's** timezone (`clinics.timezone`), set by `book_appointment`. Stored instead of computed in an index because the timezone lives in another table and index expressions must be immutable |
 | status | appointment_status | not null default `booked` |
 | source | booking_source | not null |
 | reason | text | null |
@@ -166,7 +359,7 @@ PK (patient_id, allergen); clinic_id; severity allergy_severity; notes.
 Indexes: (clinic_id, doctor_id, slot_start); (clinic_id, visit_date, status); partial (doctor_id, visit_date) where status in ('booked','checked_in').
 
 **consultations** `T` (1:1 with appointments)
-id PK, clinic_id, appointment_id unique FK, doctor_id, patient_id (denormalized for fast history? **No.** Derive via the appointment. Keep 3NF), chief_complaint text not null, notes text, bp_systolic smallint (60–260), bp_diastolic smallint (30–160), pulse smallint (20–250), temperature_c numeric(4,1) (30–45), weight_kg numeric(5,1), spo2 smallint (50–100), follow_up_date date null.
+id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not null, notes text, bp_systolic smallint (60–260), bp_diastolic smallint (30–160), pulse smallint (20–250), temperature_c numeric(4,1) (30–45), weight_kg numeric(5,1), spo2 smallint (50–100), follow_up_date date null.
 
 > Design note: `doctor_id`/`patient_id` are **not** stored on consultations, prescriptions or lab orders. They are reached through `appointments`. This is a deliberate 3NF choice, explained in NORMALIZATION.md.
 
@@ -237,6 +430,36 @@ id PK, clinic_id, appointment_id unique FK, doctor_id, patient_id (denormalized 
 | `invoice_recalc` | trigger fn | totals |
 | `payment_apply` | trigger fn | invoice status, blocks overpayment |
 | `queue_notify` | trigger fn | `pg_notify` for the live queue |
+| `signup_clinic(...)` | function, `security definer` | creates the clinic, its counters and the owner user in one transaction. Needed because the RLS policy on `clinics` (`id = app.clinic_id`) cannot allow an insert before the clinic id exists |
+| `auth_find_user(p_slug, p_email)` | function, `security definer` | returns only `user_id, clinic_id, role, password_hash, is_active` for login. Needed because before login there is no `app.clinic_id`, so RLS hides every user. Both functions set `search_path` explicitly and are the only `security definer` functions |
 
 ## 7. Seed data (T1.10)
 3 clinics (Pune, Indore, Kochi) · about 25 doctors across 8 departments · 2,000 patients (Faker `en_IN`) · 12 months of appointments with realistic patterns (Monday and post-holiday peaks, 10:00–12:30 and 17:00–19:30 peaks, about 11% no-shows, higher no-shows for online bookings and early-morning slots) · consultations with ICD codes by department · prescriptions with 1–5 items · lab orders on about 30% of visits · 2 wards per clinic, ~40 admissions · invoices and payments (UPI-heavy, 8% partially paid). Demo logins are listed in `backend/db/seeds/README.md`.
+
+## 8. Design decisions (why the model looks like this)
+Short answers for the viva. Each one names the alternative we rejected.
+
+1. **`bigint` identity primary keys, not UUIDs.** 8 bytes instead of 16, so indexes are smaller and inserts stay in order (UUIDv4 inserts land at random places in the B-tree). They are easy to read aloud in a viva and in `EXPLAIN` output. Ids are sent to the browser as **strings** because JavaScript numbers lose precision above 2^53. Guessing an id gains nothing: other clinics' rows are hidden by RLS and the API answers 404.
+2. **Multi-tenancy with Row-Level Security**, not `where clinic_id = …` in every query or a schema per clinic. The database enforces isolation even if an API query forgets the filter. `force row level security` makes the policies apply to the table owner too, and the app connects as `opdesk_app`, which has no `BYPASSRLS`.
+3. **Same-clinic composite foreign keys** (`(clinic_id, patient_id) → patients(clinic_id, id)`). RLS does not apply to FK checks, so a single-column FK could link rows of two clinics. The composite FK makes a cross-clinic link a constraint violation (see the rule at the top of §4).
+4. **An exclusion constraint for double-booking**, not "check if free, then insert". Two receptionists booking the same slot at the same moment would both pass the check. `exclude using gist (doctor_id with =, tstzrange(slot_start, slot_end, '[)') with &&)` lets exactly one insert win and the other gets SQLSTATE `23P01`, which the API turns into 409 `slot_taken`. The `where status not in ('cancelled','no_show')` part frees the slot again when an appointment is cancelled. The same idea, with a user-defined `timerange` type, stops overlapping doctor schedule sessions.
+5. **Half-open ranges `[start, end)`**, so a 10:00–10:15 slot and a 10:15–10:30 slot touch but do not overlap.
+6. **Prices are copied into `lab_order_items.price_at_order` and `invoice_items.unit_price`.** This looks like redundancy but is a different fact: the price *on the day of the order*. If the clinic raises a test price next month, old bills must not change. Not copying would make historical invoices wrong.
+7. **`doctor_id` and `patient_id` are not stored on consultations, prescriptions or lab orders.** They follow from the appointment (`consultation → appointment → doctor, patient`). Storing them again would create a transitive dependency (a 3NF violation) and a chance for the copies to disagree. Analytics reach them through one join.
+8. **Controlled, enforced redundancy only where it pays:** `invoice_items.amount` is a **generated column** (`quantity * unit_price`, cannot drift) and `invoices.subtotal/total` are kept by the `invoice_recalc` **trigger** (lists and dashboards read totals without summing lines). `appointments.visit_date` is stored because indexes need an immutable expression (§4).
+9. **Gap-free per-clinic numbers (MRN, invoice no.) from a locked counter row**, not a sequence. Sequences are shared by all clinics and skip numbers after a rollback; invoice numbers must be continuous for accounting. `select … for update` on `clinic_counters` serializes the increment.
+10. **Weak entities** `prescription_items` and `invoice_items` are identified by their parent plus `line_no`; they have no meaning on their own and are deleted with the parent.
+11. **Specialization** `users → doctors` as a 1:1 table sharing the primary key: only doctors have a registration number, fee and slot length, so those columns are not left `null` for every receptionist.
+12. **Multivalued attribute normalized out:** a patient's allergies live in `patient_allergies`, not a comma list (1NF).
+13. **Enums** for small, fixed state sets (`appointment_status`, `invoice_status`, …): one byte-cheap column, invalid values rejected by the type. Lookup tables are used where clinics add their own values (`departments`, `lab_tests`).
+14. **No hard deletes of clinical or billing records.** Staff and beds are deactivated (`is_active`); appointments are cancelled, invoices voided. Every change to clinical and billing tables is written to the insert-only `audit_log`.
+15. **Two `security definer` functions only** (`signup_clinic`, `auth_find_user`), because sign-up and login happen before a tenant context exists. Both fix their `search_path` and return the minimum columns.
+16. **Emails stored lower-cased with a check** instead of the `citext` extension: same case-insensitive uniqueness, one extension fewer.
+
+## 9. Re-rendering the ER diagram
+From the repo root (uses the installed Google Chrome, so no browser download):
+```powershell
+$env:PUPPETEER_SKIP_DOWNLOAD = "true"
+npx -y @mermaid-js/mermaid-cli -i docs/assets/er-diagram.mmd -o docs/assets/er-diagram.svg -p docs/assets/puppeteer.json -b transparent
+```
+`docs/assets/er-diagram.mmd` holds the same diagram as §2; change both together.

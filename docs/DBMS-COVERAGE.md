@@ -4,13 +4,15 @@
 
 | Requirement (from the project brief) | Concept | Where (file → object) | Status |
 |---|---|---|---|
-| ER modelling | entities, attributes, keys, cardinality, participation | `docs/DATA-MODEL.md` §2 + `docs/assets/er-diagram.svg` | Planned (T1.1) |
+| ER modelling | entities, attributes, keys, cardinality, participation | `docs/DATA-MODEL.md` §2 (28 entities with PK/FK/UK), §2a (cardinality + participation table), §8 (design decisions) + `docs/assets/er-diagram.svg` | Done (T1.1); Chen-notation version for the report in T8.5 |
 | ER modelling | weak entity | `prescription_items`, `invoice_items` | Planned (T1.5, T1.6) |
 | ER modelling | specialization / ISA | `users` → `doctors` | Planned (T1.4) |
 | ER modelling | M:N via junction | `consultation_diagnoses`, `prescription_items`, `lab_order_items` | Planned (T1.5, T1.6) |
 | Normalization | FDs, anomalies, 1NF→BCNF, lossless join | `docs/NORMALIZATION.md`, `backend/db/demos/01_normalization.sql` | Planned (T1.2) |
 | SQL queries | DDL with constraints (PK, FK, UNIQUE, CHECK, NOT NULL, DEFAULT, generated column) | `backend/db/migrations/001–003` | Planned |
 | SQL queries | advanced constraint | `appointments_no_overlap_excl` (EXCLUDE USING gist) | Planned (T1.5) |
+| SQL queries | user-defined range type + exclusion | `timerange` type, `doctor_schedules_no_overlap_excl` | Planned (T1.4) |
+| Integrity | same-tenant composite foreign keys | `(clinic_id, x_id) → parent(clinic_id, id)` on every tenant child table | Planned (T1.4–T1.6) |
 | Joins | inner, left, self/multi-table joins | `backend/db/queries/analytics/*.sql`, `patients/timeline.sql` | Planned (T2.4, T2.10) |
 | Subqueries | correlated, EXISTS / NOT EXISTS, IN, scalar | `v_outstanding_invoices`, `queries/analytics/*` | Planned (T1.9, T2.10) |
 | Set operations | UNION ALL, EXCEPT | `patients/timeline.sql`, normalization lossless check | Planned |

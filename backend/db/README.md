@@ -7,6 +7,7 @@
 | `verify-roles.ps1` | Proves the roles, the read-only AI role and the extensions work (prints no passwords) |
 | `_env.ps1` | Helper used by the two scripts above |
 | `migrations/` | The real schema, numbered `NNN_name.sql` (starts in T1.4) |
+| `demos/` | Teaching SQL for the report and viva. Each demo builds its own `demo` schema in `opdesk_test`. Run one with `powershell -ExecutionPolicy Bypass -File backend/db/demos/run-demo.ps1 01_normalization.sql` |
 
 ## Native Windows install (this project's setup)
 Prerequisites: PostgreSQL 17 running as a service, `psql` on PATH (`D:\Postgres\bin`), and `secrets/.env` filled in (see `secrets/README.md`). `POSTGRES_USER` / `POSTGRES_PASSWORD` must be the superuser's login, and the three `DATABASE_URL*` values hold the passwords the new roles will get.

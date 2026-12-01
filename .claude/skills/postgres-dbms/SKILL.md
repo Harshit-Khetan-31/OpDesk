@@ -56,7 +56,7 @@ The API sets context per transaction: `select set_config('app.clinic_id', $1, tr
 5. **Views** (dashboard): `v_daily_revenue`, `v_doctor_load`, `v_no_show_by_slot` (weekday × hour), `v_top_diagnoses`, `v_bed_occupancy`, `v_outstanding_invoices`, `v_patient_visit_summary`. **Materialized view:** `mv_monthly_clinic_stats`, refreshed nightly and on demand (`refresh materialized view concurrently` needs a unique index).
 6. **AI views** (`ai_appointments`, `ai_revenue`, `ai_diagnoses`, `ai_doctors`, `ai_beds`): no names, phones, addresses or free-text notes, only ids, dates, categories and amounts.
 7. **Indexes:** composite `(clinic_id, doctor_id, slot_start)`, partial `where status = 'booked'`, `gin (full_name gin_trgm_ops)` for fuzzy patient search, `(clinic_id, paid_at)` on payments. Every index gets an EXPLAIN ANALYZE before/after in `docs/RESULTS.md`.
-8. **Normalization demo:** `backend/db/demos/01_normalization.sql` creates `demo_register_unnormalized` (one wide row per visit, with medicines as a comma list and repeated doctor/department data), then shows 1NF → 2NF → 3NF/BCNF with real rows and the functional dependencies written as comments.
+8. **Normalization demo:** `backend/db/demos/01_normalization.sql` creates `demo.register_unnormalized` (in its own `demo` schema) (one wide row per visit, with medicines as a comma list and repeated doctor/department data), then shows 1NF → 2NF → 3NF/BCNF with real rows and the functional dependencies written as comments.
 
 ## Query style
 - Use explicit `join … on`, never comma joins. Use table aliases (`a` appointments, `p` patients, `d` doctors).

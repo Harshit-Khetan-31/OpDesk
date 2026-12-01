@@ -1,8 +1,8 @@
 # Progress
 
-**Last updated:** 2026-11-29 (T1.1 done)
+**Last updated:** 2026-12-01 (T1.2 done)
 **Current phase:** 1 Database
-**Next:** T1.2, normalization write-up and demo SQL (`/task T1.2`). T1.3 (migration runner) is also unblocked.
+**Next:** T1.3, migration runner and scripts (`/task T1.3`); then T1.4 (migration 001).
 
 ## Done
 - Scaffold: CLAUDE.md, .claude (agents, commands, skills, hooks), plan, prompts (52 tasks), contracts v1 draft, docs (data model, API notes, coverage map), design tokens.
@@ -11,12 +11,14 @@
 - **T0.3** Backend skeleton (Express 5.3 + TypeScript 6, ESM): `npm run dev` + `curl -i localhost:4000/health` → `200 {"ok":true,"db":"up","version":"0.1.0"}` with helmet headers and `X-Request-Id`; `npm test` 5/5 passed (health up, health 503 when the DB fails, 404 shape, bad JSON 400); typecheck and lint exit 0; `npm run build` emits dist/.
 - **T0.4** Frontend skeleton (Next.js 16.4.6, React 19.3, Tailwind 4.3.3): `npm run dev` → `GET / 200` showing the swatch page; screenshots at 1440px and 390px checked (both palettes render, no horizontal overflow). Tailwind compile probe: `bg-blue-500`, `text-indigo-600`, `bg-zinc-100` → no CSS; `bg-clay` → `background-color: var(--clay)`. `npm run typecheck` (from a clean `.next`), `lint` and `build` exit 0.
 - **T1.1** ER diagram finalized: `docs/assets/er-diagram.svg` rendered with mermaid-cli (system Chrome); a check found all 28 table names in the SVG and no syntax error; the preview image was inspected. DATA-MODEL.md gained §2a (cardinality + participation for every relationship) and §8 (16 design decisions). Fixes made in review: added the 3 missing entities (clinic_counters, audit_log, ai_query_log) and 7 missing relationships; same-clinic composite FKs; MRN from the locked counter (not a sequence); `visit_date` in the clinic's timezone with `unique (doctor_id, visit_date, token_no)`; removed the contradictory doctor_id/patient_id on consultations; `timerange` exclusion for overlapping schedules; emails lower-cased with a check (no citext); two `security definer` functions for signup and login (RLS blocks them otherwise).
+- **T1.2** Normalization: `backend/db/demos/01_normalization.sql` (run with `backend/db/demos/run-demo.ps1` on opdesk_test, re-runnable) builds a 10-row register → 1NF → 2NF → 3NF/BCNF in a `demo` schema; output: 6 FD checks with 0 violations, `lab_code -> price` broken (CBC 300/350), lossy split 16 rows vs 10 (6 spurious), lossless rebuild `original_rows 10 | rebuilt_rows 10 | only_in_original 0 | only_in_rebuilt 0` (EXCEPT ALL both ways). `docs/NORMALIZATION.md` §0–9 filled with FDs, anomalies, example rows per step, BCNF table, deliberate copies, register→OPDesk mapping. check.ps1 passed.
 - Design direction v2 recorded (PLAN.md section, D-007, new task T3.0 before T3.1).
 
 ## In progress
 _(nothing)_
 
 ## Known issues
+- psql is not on PATH in the Claude Code bash shell (works in the user's terminal); prefix `PATH="/d/Postgres/bin:$PATH"` when running DB scripts from Claude.
 - `git status` shows `scripts/check.sh` mode change 100755 to 100644 (Windows file system; no content change).
 - `.gitignore` previously ignored `secrets/.env.example` (the `.env.*` rule); fixed with a `!secrets/.env.example` line after it. The template is untracked until the next commit.
 - Postgres `postgres` superuser password was briefly set to a placeholder during install; user changed it (they reported done).

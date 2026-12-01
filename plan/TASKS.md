@@ -28,7 +28,7 @@
 - [x] **T1.1** Finalize the ER diagram  ·  needs: T0.2  ·  prompt: `prompts/T1.1.md`
   - ✔ The ER diagram renders and matches the table list.
   - ✔ The design decisions section exists.
-- [ ] **T1.2** Normalization write-up and demo SQL  ·  needs: T1.1  ·  prompt: `prompts/T1.2.md`
+- [x] **T1.2** Normalization write-up and demo SQL  ·  needs: T1.1  ·  prompt: `prompts/T1.2.md`
   - ✔ Running the demo SQL on a fresh DB succeeds, and the final join returns the same rows as the original (show the counts).
   - ✔ NORMALIZATION.md has every step with FDs and example rows.
 - [ ] **T1.3** Migration runner and scripts  ·  needs: T0.3  ·  prompt: `prompts/T1.3.md`

@@ -20,7 +20,7 @@ _(nothing)_
 
 ## Known issues
 - For T1.4: a database emptied by `db:reset` has `public` owned by opdesk_owner with USAGE granted to PUBLIC (same effect as a fresh DB, where the owner is pg_database_owner). Migration 001 should grant schema usage and table rights to opdesk_app/opdesk_ai explicitly so both cases end up the same.
-- psql is not on PATH in the Claude Code bash shell; `_env.ps1` (Assert-Psql) now falls back to `D:Postgresbin` (T1.3), so the PowerShell DB scripts work there too.
+- psql is not on PATH in the Claude Code bash shell; `_env.ps1` (Assert-Psql) now falls back to `D:\Postgres\bin` (T1.3), so the PowerShell DB scripts work there too.
 - `git status` shows `scripts/check.sh` mode change 100755 to 100644 (Windows file system; no content change).
 - `.gitignore` previously ignored `secrets/.env.example` (the `.env.*` rule); fixed with a `!secrets/.env.example` line after it. The template is untracked until the next commit.
 - Postgres `postgres` superuser password was briefly set to a placeholder during install; user changed it (they reported done).

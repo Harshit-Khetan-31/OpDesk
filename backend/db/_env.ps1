@@ -29,6 +29,12 @@ function Get-DbUrlParts([string]$Name) {
 }
 
 function Assert-Psql {
+  # If psql is not on PATH (e.g. a shell started before PATH was changed), try the usual install folders.
+  if (-not (Get-Command psql -ErrorAction SilentlyContinue)) {
+    foreach ($bin in @('D:\Postgres\bin', 'C:\Program Files\PostgreSQL\17\bin', 'C:\Program Files\PostgreSQL\16\bin')) {
+      if (Test-Path (Join-Path $bin 'psql.exe')) { $env:PATH = "$bin;$env:PATH"; break }
+    }
+  }
   if (-not (Get-Command psql -ErrorAction SilentlyContinue)) {
     throw "psql is not on PATH. Add D:\Postgres\bin to your PATH and reopen the terminal."
   }

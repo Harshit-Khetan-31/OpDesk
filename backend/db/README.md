@@ -6,7 +6,7 @@
 | `run-bootstrap.ps1` | Runs `bootstrap.sql` as the PostgreSQL superuser, reading passwords from `secrets/.env` |
 | `verify-roles.ps1` | Proves the roles, the read-only AI role and the extensions work (prints no passwords) |
 | `_env.ps1` | Helper used by the two scripts above |
-| `migrations/` | The real schema, numbered `NNN_name.sql` (starts in T1.4) |
+| `migrations/` | The real schema, numbered `NNN_name.sql` (starts in T1.4). Applied by `npm run db:migrate` (see below) |
 | `demos/` | Teaching SQL for the report and viva. Each demo builds its own `demo` schema in `opdesk_test`. Run one with `powershell -ExecutionPolicy Bypass -File backend/db/demos/run-demo.ps1 01_normalization.sql` |
 
 ## Native Windows install (this project's setup)
@@ -36,3 +36,19 @@ docker exec -i -e OPDESK_OWNER_PASSWORD=... -e OPDESK_APP_PASSWORD=... -e OPDESK
 
 ## What bootstrap does not do
 It does not create tables or grant table permissions. Those come with the migrations (T1.4 onward): the owner creates the tables, then `opdesk_app` gets DML and `opdesk_ai` gets `SELECT` on the `ai_*` views only.
+
+## Migrations, reset and seed (from `backend/`)
+| Command | Target | What it does |
+|---|---|---|
+| `npm run db:migrate` | `opdesk` (`DATABASE_URL_OWNER`) | applies pending `migrations/NNN_name.sql` in order, each in its own transaction, and records it in `schema_migrations(version, name, checksum, applied_at)` |
+| `npm run db:migrate -- --test` | `opdesk_test` (`DATABASE_URL_TEST`) | the same on the test database |
+| `npm run db:reset -- --test` | `opdesk_test` | drops and recreates the `public` schema (and its 3 extensions). Refused in production, and refused for a database not ending in `_test` unless `NODE_ENV=development` |
+| `npm run db:seed` | | placeholder until T1.10: inserts nothing and exits with code 1 |
+
+The runner (`app/scripts/migrate-lib.ts`) stops **before applying anything** when:
+- an applied file was edited (its sha256 differs from `schema_migrations.checksum`; CRLF/LF differences are ignored),
+- an applied file was deleted,
+- a new file is numbered before the latest applied one,
+- a file name is not `NNN_name.sql`, two files share a number, or a file contains its own `BEGIN`/`COMMIT`.
+
+A failing migration is rolled back completely and the error names the file, line and SQLSTATE. A `pg_advisory_lock` stops two runners from applying the same file at once. Tests: `tests/db/migrate.test.ts`.

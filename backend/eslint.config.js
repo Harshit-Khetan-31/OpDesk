@@ -15,4 +15,9 @@ export default defineConfig(
       'no-console': 'error', // use the pino logger instead
     },
   },
+  {
+    // Command-line scripts (db:migrate, db:reset, db:seed) print plain lines to the terminal.
+    files: ['app/scripts/**/*.ts'],
+    rules: { 'no-console': 'off' },
+  },
 );

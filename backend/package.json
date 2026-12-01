@@ -8,7 +8,10 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "db:migrate": "tsx app/scripts/migrate.ts",
+    "db:reset": "tsx app/scripts/reset.ts",
+    "db:seed": "tsx app/scripts/seed.ts"
   },
   "license": "UNLICENSED",
   "type": "module",

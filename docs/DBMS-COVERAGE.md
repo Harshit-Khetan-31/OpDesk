@@ -21,7 +21,7 @@
 | Views | materialized view + concurrent refresh | `mv_monthly_clinic_stats` | Planned (T1.9) |
 | Other | triggers | `004_triggers.sql`: audit, invoice_recalc, payment_apply, queue_notify, set_updated_at | Planned (T1.7) |
 | Other | stored functions / procedures | `005_functions.sql`: book_appointment, set_appointment_status, discharge_patient, generate_opd_invoice | Planned (T1.8) |
-| Other | transactions, ACID, rollback | `discharge_patient`, /dbms rollback demo | Planned (T1.8, T6.2) |
+| Other | transactions, ACID, rollback | migration runner: each migration in one transaction, rolled back whole on error, `pg_advisory_lock` against concurrent runs (`backend/app/scripts/migrate-lib.ts`); `discharge_patient`, /dbms rollback demo | Runner Done (T1.3); rest Planned (T1.8, T6.2) |
 | Other | concurrency control, locking | `for update` in book_appointment, `skip locked` in call-next, race demo | Planned (T1.8, T2.6, T6.2) |
 | Other | indexing + query optimization | `007_indexes.sql`, `docs/RESULTS.md` (EXPLAIN ANALYZE) | Planned (T1.11) |
 | Other | security: roles, GRANT/REVOKE, least privilege | `backend/db/bootstrap.sql`: roles opdesk_owner / opdesk_app (NOBYPASSRLS) / opdesk_ai (read-only, 3s timeout), REVOKE on databases and public schema; table grants in migrations | Roles Done (T0.2); table grants Planned (T1.4+) |

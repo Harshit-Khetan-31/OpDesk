@@ -31,7 +31,7 @@
 - [x] **T1.2** Normalization write-up and demo SQL  ·  needs: T1.1  ·  prompt: `prompts/T1.2.md`
   - ✔ Running the demo SQL on a fresh DB succeeds, and the final join returns the same rows as the original (show the counts).
   - ✔ NORMALIZATION.md has every step with FDs and example rows.
-- [ ] **T1.3** Migration runner and scripts  ·  needs: T0.3  ·  prompt: `prompts/T1.3.md`
+- [x] **T1.3** Migration runner and scripts  ·  needs: T0.3  ·  prompt: `prompts/T1.3.md`
   - ✔ Running migrate twice is idempotent (shows "0 applied").
   - ✔ Editing an applied migration makes the runner fail with a clear message (then revert).
 - [ ] **T1.4** Migration 001: core and tenancy tables  ·  needs: T1.1, T1.3  ·  prompt: `prompts/T1.4.md`

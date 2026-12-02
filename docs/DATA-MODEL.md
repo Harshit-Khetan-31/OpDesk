@@ -426,10 +426,10 @@ id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not 
 | Name | Kind | Purpose |
 |---|---|---|
 | `next_mrn(clinic_id)` / `next_invoice_no(clinic_id)` | function | gap-free numbers from `clinic_counters` (row locked `for update`) |
-| `book_appointment(p_patient, p_doctor, p_slot_start, p_source, p_reason)` | function returns appointments | schedule/leave checks, token number, insert (exclusion constraint guards races) |
-| `set_appointment_status(p_id, p_status)` | function | enforces legal transitions (state machine), sets timestamps |
-| `discharge_patient(p_admission)` | function | one transaction: discharge + free bed + invoice creation |
-| `generate_opd_invoice(p_appointment)` | function | consultation fee + lab items → invoice |
+| `book_appointment(p_patient, p_doctor, p_slot_start, p_source, p_reason)` | function returns appointments | errors `no_tenant:`, `not_found:`, `slot_in_past:`, `doctor_on_leave:`, `outside_schedule:`, `slot_misaligned:`; locks the doctor row, token = max+1 per doctor+day; exclusion constraint guards races (23P01) |
+| `set_appointment_status(p_id, p_status)` | function | booked→checked_in/cancelled/no_show, checked_in→in_consultation/cancelled/no_show, in_consultation→completed; else `invalid_transition:`; stamps checked_in_at/called_at/completed_at/cancelled_at |
+| `discharge_patient(p_admission, p_discharged_at default now())` | function returns invoices | one transaction: discharge (frees the bed via the partial unique index) + issued invoice of bed-days (rounded up, min 1) × ward rate; `already_discharged:` |
+| `generate_opd_invoice(p_appointment)` | function returns invoices | consultation fee + non-cancelled lab items at price_at_order → issued invoice; `invoice_exists:`, `invalid_transition:` if the visit has not started |
 | `set_updated_at` | trigger fn | updated_at maintenance |
 | `audit_row_change` | trigger fn | audit_log |
 | `invoices_total` | trigger fn (BEFORE on invoices) | total = subtotal − discount + tax |
@@ -438,7 +438,7 @@ id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not 
 | `payment_apply` | trigger fn | locks the invoice `for update`; only `issued`/`partially_paid` take payments (`invoice_not_payable:`); sets `partially_paid`/`paid`; raises `overpayment:` (SQLSTATE P0001) |
 | `queue_notify` | trigger fn | `pg_notify` for the live queue |
 | `signup_clinic(...)` | function, `security definer` | creates the clinic, its counters and the owner user in one transaction. Needed because the RLS policy on `clinics` (`id = app.clinic_id`) cannot allow an insert before the clinic id exists |
-| `auth_find_user(p_slug, p_email)` | function, `security definer` | returns only `user_id, clinic_id, role, password_hash, is_active` for login. Needed because before login there is no `app.clinic_id`, so RLS hides every user. Both functions set `search_path` explicitly and are the only `security definer` functions |
+| `auth_find_user(p_slug, p_email)` | function, `security definer` | returns only `user_id, clinic_id, role, password_hash, is_active` for login. Needed because before login there is no `app.clinic_id`, so RLS hides every user. Both functions set `search_path` explicitly and are the only `security definer` functions. Because FORCE RLS also binds the owner, 005 adds SELECT-only policies `clinics_owner_lookup` and `users_owner_lookup` that apply `to opdesk_owner` only |
 
 ## 7. Seed data (T1.10)
 3 clinics (Pune, Indore, Kochi) · about 25 doctors across 8 departments · 2,000 patients (Faker `en_IN`) · 12 months of appointments with realistic patterns (Monday and post-holiday peaks, 10:00–12:30 and 17:00–19:30 peaks, about 11% no-shows, higher no-shows for online bookings and early-morning slots) · consultations with ICD codes by department · prescriptions with 1–5 items · lab orders on about 30% of visits · 2 wards per clinic, ~40 admissions · invoices and payments (UPI-heavy, 8% partially paid). Demo logins are listed in `backend/db/seeds/README.md`.

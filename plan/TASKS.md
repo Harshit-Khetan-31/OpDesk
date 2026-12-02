@@ -45,7 +45,7 @@
   - ✔ A DB test proves: two active admissions on one bed fail; `invoice_items.amount` is computed; the app role cannot UPDATE/DELETE audit_log.
 - [x] **T1.7** Migration 004: triggers  ·  needs: T1.6  ·  prompt: `prompts/T1.7.md`
   - ✔ DB tests: adding invoice items updates totals; a payment equal to the due amount sets `paid`; overpaying raises; updating an appointment status writes an audit row with old/new JSON; `LISTEN queue_<id>` receives a notification (test with two clients).
-- [ ] **T1.8** Migration 005: functions and procedures  ·  needs: T1.7  ·  prompt: `prompts/T1.8.md`
+- [x] **T1.8** Migration 005: functions and procedures  ·  needs: T1.7  ·  prompt: `prompts/T1.8.md`
   - ✔ DB tests for each function, including an illegal transition rejected and booking outside schedule rejected.
   - ✔ A concurrency test: 10 parallel `book_appointment` calls for one slot → exactly 1 success.
 - [ ] **T1.9** Migration 006: views and materialized view  ·  needs: T1.8  ·  prompt: `prompts/T1.9.md`

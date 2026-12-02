@@ -1,0 +1,180 @@
+code,title,chapter
+A01.0,Typhoid fever,Infectious
+A09.0,Other and unspecified gastroenteritis and colitis of infectious origin,Infectious
+A09.9,Gastroenteritis and colitis of unspecified origin,Infectious
+A15.0,"Tuberculosis of lung, confirmed by sputum microscopy",Infectious
+A27.9,"Leptospirosis, unspecified",Infectious
+A90,Dengue fever [classical dengue],Infectious
+A92.0,Chikungunya virus disease,Infectious
+B01.9,Varicella without complication,Infectious
+B02.9,Zoster without complication,Infectious
+B07,Viral warts,Infectious
+B15.9,Hepatitis A without hepatic coma,Infectious
+B34.9,"Viral infection, unspecified",Infectious
+B35.4,Tinea corporis,Infectious
+B35.6,Tinea cruris,Infectious
+B36.0,Pityriasis versicolor,Infectious
+B37.0,Candidal stomatitis,Infectious
+B37.3,Candidiasis of vulva and vagina,Infectious
+B54,Unspecified malaria,Infectious
+B82.9,"Intestinal parasitism, unspecified",Infectious
+B86,Scabies,Infectious
+D50.9,"Iron deficiency anaemia, unspecified",Blood
+D64.9,"Anaemia, unspecified",Blood
+E03.9,"Hypothyroidism, unspecified",Endocrine
+E05.9,"Thyrotoxicosis, unspecified",Endocrine
+E10.9,Type 1 diabetes mellitus without complications,Endocrine
+E11.4,Type 2 diabetes mellitus with neurological complications,Endocrine
+E11.9,Type 2 diabetes mellitus without complications,Endocrine
+E28.2,Polycystic ovarian syndrome,Endocrine
+E44.0,Moderate protein-energy malnutrition,Endocrine
+E55.9,"Vitamin D deficiency, unspecified",Endocrine
+E66.9,"Obesity, unspecified",Endocrine
+E78.0,Pure hypercholesterolaemia,Endocrine
+E78.5,"Hyperlipidaemia, unspecified",Endocrine
+E86,Volume depletion,Endocrine
+F17.2,Mental and behavioural disorders due to use of tobacco: dependence syndrome,Mental
+F32.9,"Depressive episode, unspecified",Mental
+F41.1,Generalized anxiety disorder,Mental
+F51.0,Nonorganic insomnia,Mental
+G40.9,"Epilepsy, unspecified",Nervous
+G43.9,"Migraine, unspecified",Nervous
+G44.2,Tension-type headache,Nervous
+G51.0,Bell's palsy,Nervous
+G56.0,Carpal tunnel syndrome,Nervous
+G62.9,"Polyneuropathy, unspecified",Nervous
+H00.0,Hordeolum and other deep inflammation of eyelid,Eye
+H04.1,Other disorders of lacrimal gland,Eye
+H10.1,Acute atopic conjunctivitis,Eye
+H10.9,"Conjunctivitis, unspecified",Eye
+H11.0,Pterygium,Eye
+H25.9,"Senile cataract, unspecified",Eye
+H40.9,"Glaucoma, unspecified",Eye
+H52.1,Myopia,Eye
+H52.4,Presbyopia,Eye
+H60.9,"Otitis externa, unspecified",Ear
+H61.2,Impacted cerumen,Ear
+H65.9,"Nonsuppurative otitis media, unspecified",Ear
+H66.9,"Otitis media, unspecified",Ear
+H81.1,Benign paroxysmal vertigo,Ear
+H91.9,"Hearing loss, unspecified",Ear
+H93.1,Tinnitus,Ear
+I10,Essential (primary) hypertension,Circulatory
+I11.9,Hypertensive heart disease without (congestive) heart failure,Circulatory
+I20.9,"Angina pectoris, unspecified",Circulatory
+I25.1,Atherosclerotic heart disease,Circulatory
+I48.9,"Atrial fibrillation and atrial flutter, unspecified",Circulatory
+I50.9,"Heart failure, unspecified",Circulatory
+I63.9,"Cerebral infarction, unspecified",Circulatory
+I83.9,Varicose veins of lower extremities without ulcer or inflammation,Circulatory
+I95.9,"Hypotension, unspecified",Circulatory
+J00,Acute nasopharyngitis [common cold],Respiratory
+J01.9,"Acute sinusitis, unspecified",Respiratory
+J02.9,"Acute pharyngitis, unspecified",Respiratory
+J03.9,"Acute tonsillitis, unspecified",Respiratory
+J04.0,Acute laryngitis,Respiratory
+J06.9,"Acute upper respiratory infection, unspecified",Respiratory
+J11.1,"Influenza with other respiratory manifestations, virus not identified",Respiratory
+J18.9,"Pneumonia, unspecified",Respiratory
+J20.9,"Acute bronchitis, unspecified",Respiratory
+J21.9,"Acute bronchiolitis, unspecified",Respiratory
+J30.4,"Allergic rhinitis, unspecified",Respiratory
+J31.0,Chronic rhinitis,Respiratory
+J32.9,"Chronic sinusitis, unspecified",Respiratory
+J34.2,Deviated nasal septum,Respiratory
+J35.0,Chronic tonsillitis,Respiratory
+J42,Unspecified chronic bronchitis,Respiratory
+J44.9,"Chronic obstructive pulmonary disease, unspecified",Respiratory
+J45.9,"Asthma, unspecified",Respiratory
+K02.9,"Dental caries, unspecified",Digestive
+K05.1,Chronic gingivitis,Digestive
+K12.0,Recurrent oral aphthae,Digestive
+K21.9,Gastro-oesophageal reflux disease without oesophagitis,Digestive
+K25.9,"Gastric ulcer, unspecified as acute or chronic, without haemorrhage or perforation",Digestive
+K29.7,"Gastritis, unspecified",Digestive
+K30,Dyspepsia,Digestive
+K40.9,"Unilateral or unspecified inguinal hernia, without obstruction or gangrene",Digestive
+K52.9,"Noninfective gastroenteritis and colitis, unspecified",Digestive
+K58.9,Irritable bowel syndrome without diarrhoea,Digestive
+K59.0,Constipation,Digestive
+K60.2,"Anal fissure, unspecified",Digestive
+K64.9,"Haemorrhoids, unspecified",Digestive
+K76.0,"Fatty (change of) liver, not elsewhere classified",Digestive
+K80.2,Calculus of gallbladder without cholecystitis,Digestive
+L01.0,Impetigo,Skin
+L02.9,"Cutaneous abscess, furuncle and carbuncle, unspecified",Skin
+L03.9,"Cellulitis, unspecified",Skin
+L20.9,"Atopic dermatitis, unspecified",Skin
+L21.9,"Seborrhoeic dermatitis, unspecified",Skin
+L23.9,"Allergic contact dermatitis, unspecified cause",Skin
+L29.9,"Pruritus, unspecified",Skin
+L30.9,"Dermatitis, unspecified",Skin
+L40.0,Psoriasis vulgaris,Skin
+L50.9,"Urticaria, unspecified",Skin
+L60.0,Ingrowing nail,Skin
+L63.9,"Alopecia areata, unspecified",Skin
+L65.9,"Nonscarring hair loss, unspecified",Skin
+L70.0,Acne vulgaris,Skin
+L72.0,Epidermal cyst,Skin
+L80,Vitiligo,Skin
+L81.1,Chloasma,Skin
+L84,Corns and callosities,Skin
+M05.9,"Seropositive rheumatoid arthritis, unspecified",Musculoskeletal
+M10.9,"Gout, unspecified",Musculoskeletal
+M13.9,"Arthritis, unspecified",Musculoskeletal
+M16.9,"Coxarthrosis, unspecified",Musculoskeletal
+M17.9,"Gonarthrosis, unspecified",Musculoskeletal
+M25.5,Pain in joint,Musculoskeletal
+M47.8,Other spondylosis,Musculoskeletal
+M51.2,Other specified intervertebral disc displacement,Musculoskeletal
+M54.2,Cervicalgia,Musculoskeletal
+M54.3,Sciatica,Musculoskeletal
+M54.4,Lumbago with sciatica,Musculoskeletal
+M54.5,Low back pain,Musculoskeletal
+M62.6,Muscle strain,Musculoskeletal
+M65.4,Radial styloid tenosynovitis [de Quervain],Musculoskeletal
+M72.2,Plantar fascial fibromatosis,Musculoskeletal
+M75.0,Adhesive capsulitis of shoulder,Musculoskeletal
+M77.1,Lateral epicondylitis,Musculoskeletal
+M79.1,Myalgia,Musculoskeletal
+M81.9,"Osteoporosis, unspecified",Musculoskeletal
+N20.0,Calculus of kidney,Genitourinary
+N30.0,Acute cystitis,Genitourinary
+N39.0,"Urinary tract infection, site not specified",Genitourinary
+N40,Hyperplasia of prostate,Genitourinary
+N73.9,"Female pelvic inflammatory disease, unspecified",Genitourinary
+N76.0,Acute vaginitis,Genitourinary
+N83.2,Other and unspecified ovarian cysts,Genitourinary
+N91.2,"Amenorrhoea, unspecified",Genitourinary
+N92.0,Excessive and frequent menstruation with regular cycle,Genitourinary
+N94.6,"Dysmenorrhoea, unspecified",Genitourinary
+N95.1,Menopausal and female climacteric states,Genitourinary
+N97.9,"Female infertility, unspecified",Genitourinary
+O13,Gestational [pregnancy-induced] hypertension without significant proteinuria,Pregnancy
+O21.0,Mild hyperemesis gravidarum,Pregnancy
+O24.4,Diabetes mellitus arising in pregnancy,Pregnancy
+R05,Cough,Symptoms
+R06.0,Dyspnoea,Symptoms
+R07.4,"Chest pain, unspecified",Symptoms
+R10.4,Other and unspecified abdominal pain,Symptoms
+R11,Nausea and vomiting,Symptoms
+R21,Rash and other nonspecific skin eruption,Symptoms
+R42,Dizziness and giddiness,Symptoms
+R50.9,"Fever, unspecified",Symptoms
+R51,Headache,Symptoms
+R53,Malaise and fatigue,Symptoms
+S13.4,Sprain and strain of cervical spine,Injury
+S33.5,Sprain and strain of lumbar spine,Injury
+S52.5,Fracture of lower end of radius,Injury
+S63.5,Sprain and strain of wrist,Injury
+S82.6,Fracture of lateral malleolus,Injury
+S93.4,Sprain and strain of ankle,Injury
+T14.0,Superficial injury of unspecified body region,Injury
+T14.1,Open wound of unspecified body region,Injury
+T78.4,"Allergy, unspecified",Injury
+Z00.0,General medical examination,Health services
+Z00.1,Routine child health examination,Health services
+Z01.0,Examination of eyes and vision,Health services
+Z30.0,General counselling and advice on contraception,Health services
+Z34.9,"Supervision of normal pregnancy, unspecified",Health services
+Z76.0,Issue of repeat prescription,Health services

@@ -1,0 +1,233 @@
+generic_name,brand_name,form,strength
+Paracetamol,Dolo 650,tablet,650 mg
+Paracetamol,Crocin,tablet,500 mg
+Paracetamol,Calpol,tablet,500 mg
+Paracetamol,Calpol,syrup,120 mg/5 ml
+Paracetamol,Crocin Pediatric Drops,drops,100 mg/ml
+Ibuprofen,Brufen,tablet,400 mg
+Ibuprofen,Ibugesic,syrup,100 mg/5 ml
+Ibuprofen + Paracetamol,Combiflam,tablet,400 mg + 325 mg
+Diclofenac,Voveran,tablet,50 mg
+Diclofenac,Voveran SR,tablet,100 mg
+Diclofenac,Voveran Emulgel,ointment,1%
+Aceclofenac,Hifenac,tablet,100 mg
+Aceclofenac,Zerodol,tablet,100 mg
+Aceclofenac + Paracetamol,Zerodol-P,tablet,100 mg + 325 mg
+Aceclofenac + Paracetamol + Serratiopeptidase,Zerodol-SP,tablet,100 mg + 325 mg + 15 mg
+Etoricoxib,Nucoxia,tablet,90 mg
+Tramadol + Paracetamol,Ultracet,tablet,37.5 mg + 325 mg
+Mefenamic acid,Meftal,tablet,500 mg
+Mefenamic acid + Dicyclomine,Meftal-Spas,tablet,250 mg + 10 mg
+Nimesulide,Nise,tablet,100 mg
+Naproxen + Domperidone,Naxdom,tablet,500 mg + 10 mg
+Thiocolchicoside,Myoril,capsule,4 mg
+Amoxicillin,Mox,capsule,500 mg
+Amoxicillin,Novamox,capsule,500 mg
+Amoxicillin + Clavulanic acid,Augmentin 625 Duo,tablet,500 mg + 125 mg
+Amoxicillin + Clavulanic acid,Clavam,tablet,500 mg + 125 mg
+Amoxicillin + Clavulanic acid,Moxikind-CV,tablet,500 mg + 125 mg
+Amoxicillin + Clavulanic acid,Augmentin Duo,syrup,200 mg + 28.5 mg/5 ml
+Azithromycin,Azithral,tablet,500 mg
+Azithromycin,Azee,tablet,500 mg
+Azithromycin,Azithral,syrup,200 mg/5 ml
+Cefixime,Taxim-O,tablet,200 mg
+Cefixime,Zifi,tablet,200 mg
+Cefpodoxime,Cepodem,tablet,200 mg
+Cefuroxime,Ceftum,tablet,500 mg
+Cephalexin,Sporidex,capsule,500 mg
+Ciprofloxacin,Ciplox,tablet,500 mg
+Ofloxacin,Zanocin,tablet,200 mg
+Ofloxacin + Ornidazole,O2,tablet,200 mg + 500 mg
+Levofloxacin,Levoflox,tablet,500 mg
+Doxycycline,Doxt-SL,capsule,100 mg
+Metronidazole,Flagyl,tablet,400 mg
+Norfloxacin + Tinidazole,Norflox-TZ,tablet,400 mg + 600 mg
+Nitrofurantoin,Niftran,capsule,100 mg
+Clarithromycin,Claribid,tablet,500 mg
+Mupirocin,T-Bact,ointment,2%
+Fusidic acid,Fucidin,ointment,2%
+Fluconazole,Forcan,tablet,150 mg
+Itraconazole,Itaspor,capsule,100 mg
+Terbinafine,Sebifin,tablet,250 mg
+Clotrimazole,Candid,ointment,1%
+Clotrimazole + Beclomethasone,Candid-B,ointment,1% + 0.025%
+Luliconazole,Lulifin,ointment,1%
+Ketoconazole,Nizral,other,2% shampoo
+Clotrimazole,Candid Mouth Paint,other,1%
+Clotrimazole,Candid V6,other,100 mg vaginal tablet
+Cetirizine,Cetzine,tablet,10 mg
+Cetirizine,Okacet,tablet,10 mg
+Cetirizine,Cetzine,syrup,5 mg/5 ml
+Levocetirizine,Levocet,tablet,5 mg
+Levocetirizine + Montelukast,Montair-LC,tablet,5 mg + 10 mg
+Levocetirizine + Montelukast,Montek LC,tablet,5 mg + 10 mg
+Fexofenadine,Allegra,tablet,120 mg
+Fexofenadine,Allegra,tablet,180 mg
+Hydroxyzine,Atarax,tablet,25 mg
+Bilastine,Bilaxten,tablet,20 mg
+Ambroxol + Levosalbutamol + Guaifenesin,Ascoril LS,syrup,30 mg + 1 mg + 50 mg/10 ml
+Diphenhydramine + Ammonium chloride,Benadryl Cough Formula,syrup,14 mg + 138 mg/5 ml
+Dextromethorphan + Chlorphenamine,Alex,syrup,10 mg + 2 mg/5 ml
+Paracetamol + Phenylephrine + Chlorphenamine,Sinarest,tablet,500 mg + 10 mg + 2 mg
+Xylometazoline,Otrivin,drops,0.1%
+Oxymetazoline,Nasivion,drops,0.05%
+Fluticasone,Flomist,other,50 mcg nasal spray
+Sodium chloride,Nasoclear,drops,0.65%
+Salbutamol,Asthalin,inhaler,100 mcg
+Salbutamol,Asthalin,tablet,2 mg
+Levosalbutamol,Levolin,inhaler,50 mcg
+Salmeterol + Fluticasone,Seroflo 250,inhaler,25 mcg + 250 mcg
+Budesonide,Budecort,inhaler,200 mcg
+Formoterol + Budesonide,Foracort 200,inhaler,6 mcg + 200 mcg
+Montelukast,Montair,tablet,10 mg
+Etofylline + Theophylline,Deriphyllin,tablet,77 mg + 23 mg
+Doxofylline,Doxolin,tablet,400 mg
+Pantoprazole,Pan,tablet,40 mg
+Pantoprazole,Pantocid,tablet,40 mg
+Pantoprazole + Domperidone,Pan-D,capsule,40 mg + 30 mg
+Rabeprazole,Rablet,tablet,20 mg
+Rabeprazole,Razo,tablet,20 mg
+Rabeprazole + Domperidone,Razo-D,capsule,20 mg + 30 mg
+Omeprazole,Omez,capsule,20 mg
+Esomeprazole,Nexpro,tablet,40 mg
+Famotidine,Famocid,tablet,20 mg
+Domperidone,Domstal,tablet,10 mg
+Ondansetron,Emeset,tablet,4 mg
+Ondansetron,Ondem,tablet,4 mg
+Ondansetron,Ondem MD,tablet,4 mg
+Ondansetron,Ondem,syrup,2 mg/5 ml
+Magaldrate + Simethicone,Digene,syrup,400 mg + 60 mg/5 ml
+Oral rehydration salts,Electral,other,21.8 g sachet
+Racecadotril,Redotil,capsule,100 mg
+Saccharomyces boulardii,Econorm,capsule,250 mg
+Loperamide,Eldoper,capsule,2 mg
+Dicyclomine + Paracetamol,Cyclopam,tablet,20 mg + 325 mg
+Drotaverine,Drotin,tablet,40 mg
+Drotaverine + Mefenamic acid,Drotin-M,tablet,80 mg + 250 mg
+Lactulose,Duphalac,syrup,10 g/15 ml
+Ispaghula husk,Sat-Isabgol,other,3.5 g sachet
+Bisacodyl,Dulcolax,tablet,5 mg
+Ursodeoxycholic acid,Udiliv,tablet,300 mg
+Mebendazole,Mebex,tablet,100 mg
+Albendazole,Zentel,tablet,400 mg
+Albendazole,Bandy,syrup,200 mg/5 ml
+Rifaximin,Rifagut,tablet,400 mg
+Itopride,Ganaton,tablet,50 mg
+Amlodipine,Amlong,tablet,5 mg
+Amlodipine,Stamlo,tablet,5 mg
+Telmisartan,Telma,tablet,40 mg
+Telmisartan + Hydrochlorothiazide,Telma-H,tablet,40 mg + 12.5 mg
+Telmisartan + Amlodipine,Telma-AM,tablet,40 mg + 5 mg
+Losartan,Losar,tablet,50 mg
+Losartan,Repace,tablet,50 mg
+Metoprolol succinate,Met XL,tablet,25 mg
+Metoprolol succinate,Metolar XR,tablet,50 mg
+Atenolol,Aten,tablet,50 mg
+Ramipril,Cardace,tablet,5 mg
+Atorvastatin,Atorva,tablet,10 mg
+Atorvastatin,Atorva,tablet,20 mg
+Atorvastatin,Storvas,tablet,10 mg
+Rosuvastatin,Rosuvas,tablet,10 mg
+Rosuvastatin,Rozavel,tablet,10 mg
+Aspirin,Ecosprin,tablet,75 mg
+Aspirin + Atorvastatin,Ecosprin-AV,capsule,75 mg + 10 mg
+Clopidogrel,Clopilet,tablet,75 mg
+Clopidogrel,Clavix,tablet,75 mg
+Isosorbide dinitrate,Sorbitrate,tablet,5 mg
+Furosemide,Lasix,tablet,40 mg
+Spironolactone,Aldactone,tablet,25 mg
+Torsemide,Dytor,tablet,10 mg
+Metformin,Glycomet,tablet,500 mg
+Metformin,Glycomet SR,tablet,500 mg
+Glimepiride + Metformin,Glycomet-GP 1,tablet,1 mg + 500 mg
+Glimepiride,Amaryl,tablet,1 mg
+Glimepiride,Amaryl,tablet,2 mg
+Gliclazide,Diamicron XR,tablet,60 mg
+Vildagliptin,Galvus,tablet,50 mg
+Vildagliptin + Metformin,Galvus Met,tablet,50 mg + 500 mg
+Sitagliptin,Januvia,tablet,100 mg
+Teneligliptin,Zita,tablet,20 mg
+Dapagliflozin,Forxiga,tablet,10 mg
+Empagliflozin,Jardiance,tablet,10 mg
+Voglibose,Volix,tablet,0.3 mg
+Human insulin (30/70),Human Mixtard 30,injection,40 IU/ml
+Insulin glargine,Lantus,injection,100 IU/ml
+Levothyroxine,Thyronorm,tablet,25 mcg
+Levothyroxine,Thyronorm,tablet,50 mcg
+Levothyroxine,Thyronorm,tablet,75 mcg
+Levothyroxine,Thyronorm,tablet,100 mcg
+Levothyroxine,Eltroxin,tablet,50 mcg
+Carbimazole,Neo-Mercazole,tablet,5 mg
+Calcium carbonate + Vitamin D3,Shelcal,tablet,500 mg + 250 IU
+Cholecalciferol,Uprise-D3,capsule,60000 IU
+Vitamin B complex,Becosules,capsule,multivitamin
+Vitamin B1 + B6 + B12,Neurobion Forte,tablet,10 mg + 3 mg + 15 mcg
+Methylcobalamin,Methycobal,tablet,500 mcg
+Ferrous fumarate + Folic acid,Livogen,tablet,152 mg + 1.5 mg
+Ferrous ascorbate + Folic acid,Orofer XT,tablet,100 mg + 1.5 mg
+Folic acid,Folvite,tablet,5 mg
+Multivitamin + Zinc,Zincovit,tablet,multivitamin
+Ascorbic acid,Limcee,tablet,500 mg
+Vitamin E,Evion,capsule,400 mg
+Zinc sulphate,Zinconia,tablet,20 mg
+Pregabalin,Pregalin,capsule,75 mg
+Gabapentin,Gabapin,tablet,300 mg
+Amitriptyline,Tryptomer,tablet,10 mg
+Escitalopram,Nexito,tablet,10 mg
+Sertraline,Daxid,tablet,50 mg
+Alprazolam,Alprax,tablet,0.25 mg
+Clonazepam,Clonotril,tablet,0.5 mg
+Flunarizine,Sibelium,tablet,10 mg
+Betahistine,Vertin,tablet,16 mg
+Cinnarizine,Stugeron,tablet,25 mg
+Prochlorperazine,Stemetil,tablet,5 mg
+Propranolol,Ciplar,tablet,10 mg
+Levetiracetam,Levipil,tablet,500 mg
+Sodium valproate,Valparin,tablet,200 mg
+Sumatriptan,Suminat,tablet,50 mg
+Febuxostat,Febutaz,tablet,40 mg
+Allopurinol,Zyloric,tablet,100 mg
+Colchicine,Zycolchin,tablet,0.5 mg
+Hydroxychloroquine,HCQS,tablet,200 mg
+Methotrexate,Folitrax,tablet,7.5 mg
+Prednisolone,Wysolone,tablet,10 mg
+Prednisolone,Omnacortil,tablet,10 mg
+Deflazacort,Defcort,tablet,6 mg
+Methylprednisolone,Medrol,tablet,4 mg
+Calamine,Lacto Calamine,other,lotion
+Permethrin,Permite,ointment,5%
+Benzoyl peroxide,Benzac AC,ointment,2.5%
+Adapalene,Adaferin,ointment,0.1%
+Clindamycin,Clindac A,ointment,1%
+Tretinoin,Retino-A,ointment,0.025%
+Mometasone,Momate,ointment,0.1%
+Clobetasol,Tenovate,ointment,0.05%
+Minoxidil,Mintop,other,5% solution
+Isotretinoin,Isotroin,capsule,20 mg
+Tacrolimus,Tacroz,ointment,0.1%
+Silver sulfadiazine,Silverex,ointment,1%
+Moxifloxacin,Vigamox,drops,0.5%
+Ciprofloxacin,Ciplox Eye Drops,drops,0.3%
+Ciprofloxacin + Dexamethasone,Ciplox-D,drops,0.3% + 0.1%
+Tobramycin,Toba,drops,0.3%
+Carboxymethylcellulose,Refresh Tears,drops,0.5%
+Olopatadine,Olopat,drops,0.1%
+Timolol,Glucomol,drops,0.5%
+Latanoprost,Xalatan,drops,0.005%
+Prednisolone acetate,Pred Forte,drops,1%
+Docusate sodium,Waxsol,drops,0.5%
+Clotrimazole + Lidocaine,Candid Ear Drops,drops,1% + 2%
+Progesterone,Susten,capsule,200 mg
+Dydrogesterone,Duphaston,tablet,10 mg
+Tranexamic acid,Pause,tablet,500 mg
+Tranexamic acid + Mefenamic acid,Pause-MF,tablet,500 mg + 250 mg
+Norethisterone,Regestrone,tablet,5 mg
+Norethisterone,Primolut-N,tablet,5 mg
+Clomiphene,Fertomid,tablet,50 mg
+Letrozole,Letroz,tablet,2.5 mg
+Levonorgestrel + Ethinylestradiol,Ovral L,tablet,0.15 mg + 0.03 mg
+Doxylamine + Pyridoxine,Doxinate,tablet,10 mg + 10 mg
+Tamsulosin,Urimax,capsule,0.4 mg
+Silodosin,Silodal,capsule,8 mg
+Disodium hydrogen citrate,Citralka,syrup,1.25 g/5 ml
+Nicotine,Nicotex,other,2 mg gum

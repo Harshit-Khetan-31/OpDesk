@@ -43,7 +43,7 @@ It does not create tables or grant table permissions. Those come with the migrat
 | `npm run db:migrate` | `opdesk` (`DATABASE_URL_OWNER`) | applies pending `migrations/NNN_name.sql` in order, each in its own transaction, and records it in `schema_migrations(version, name, checksum, applied_at)` |
 | `npm run db:migrate -- --test` | `opdesk_test` (`DATABASE_URL_TEST`) | the same on the test database |
 | `npm run db:reset -- --test` | `opdesk_test` | drops and recreates the `public` schema (and its 3 extensions). Refused in production, and refused for a database not ending in `_test` unless `NODE_ENV=development` |
-| `npm run db:seed` | | placeholder until T1.10: inserts nothing and exits with code 1 |
+| `npm run db:seed [-- --test]` | `opdesk` / `opdesk_test` | fills an empty, migrated database with 3 demo clinics and a year of data (~90 s); see `seeds/README.md` for demo logins |
 
 The runner (`app/scripts/migrate-lib.ts`) stops **before applying anything** when:
 - an applied file was edited (its sha256 differs from `schema_migrations.checksum`; CRLF/LF differences are ignored),

@@ -51,7 +51,7 @@
 - [x] **T1.9** Migration 006: views and materialized view  ·  needs: T1.8  ·  prompt: `prompts/T1.9.md`
   - ✔ Each view returns sensible numbers on seed data (run after T1.10; until then, test with a small fixture).
   - ✔ `opdesk_ai` can select `ai_appointments` but not `patients` (permission denied shown).
-- [ ] **T1.10** Seed realistic data  ·  needs: T1.9  ·  prompt: `prompts/T1.10.md`
+- [x] **T1.10** Seed realistic data  ·  needs: T1.9  ·  prompt: `prompts/T1.10.md`
   - ✔ `npm run db:reset && npm run db:migrate && npm run db:seed` completes in under 2 minutes; show row counts per table.
   - ✔ The no-show rate is about 11%, there are visible peak hours, and `v_daily_revenue` has 12 months of data.
 - [ ] **T1.11** Indexes with EXPLAIN evidence  ·  needs: T1.10  ·  prompt: `prompts/T1.11.md`

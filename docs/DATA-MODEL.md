@@ -376,7 +376,7 @@ id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not 
 **prescription_items** `T` (**weak entity**): PK (prescription_id, line_no); clinic_id; medicine_id FK; dose text ("1 tab"); frequency text check `^[0-9½]-[0-9½]-[0-9½]$` ("1-0-1"); duration_days smallint (1–365); timing text check in ('before_food','after_food','any'); instructions text.
 
 ### Lab
-**lab_tests** `T`: id PK, clinic_id, name, code, price numeric(12,2), sample_type text, turnaround_hours smallint, reference_range text, unit text; unique (clinic_id, code).
+**lab_tests** `T`: id PK, clinic_id, name, code (check `^[A-Z0-9-]{2,20}$`), price numeric(12,2), sample_type text, turnaround_hours smallint, reference_range text, unit text, is_active boolean; unique (clinic_id, code).
 
 **lab_orders** `T`: id PK, clinic_id, consultation_id FK, status lab_order_status default `ordered`, ordered_at, collected_at, resulted_at.
 
@@ -393,7 +393,8 @@ id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not 
 
 ### Billing
 **invoices** `T`: id PK, clinic_id, invoice_no text (unique per clinic, `INV-2026-000123`), patient_id, appointment_id null unique, admission_id null unique, status invoice_status default `draft`, subtotal, discount, tax, total numeric(12,2) (maintained by trigger; check total = subtotal − discount + tax, discount ≤ subtotal), issued_at, notes.
-- check `num_nonnulls(appointment_id, admission_id) <= 1`
+- check `num_nonnulls(appointment_id, admission_id) <= 1`; check `status = 'draft' or issued_at is not null`
+- `invoice_no` is filled by the `invoices_assign_no_trg` BEFORE INSERT trigger from `next_invoice_no()` (003)
 
 **invoice_items** `T` (**weak**): PK (invoice_id, line_no); clinic_id; item_type; description; quantity numeric(10,2) > 0; unit_price numeric(12,2) ≥ 0; amount numeric(12,2) **generated always as (quantity * unit_price) stored**.
 
@@ -403,6 +404,8 @@ id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not 
 **notifications** `T`: id PK, clinic_id, patient_id, appointment_id null, channel, template text, payload jsonb, status notify_status, scheduled_for timestamptz, sent_at, provider_ref, error.
 
 **audit_log** `T`: id bigint identity PK, clinic_id, table_name, row_pk text, action char(1) check in ('I','U','D'), changed_by bigint null, changed_at timestamptz default now(), old_row jsonb, new_row jsonb. Insert-only: the app role has no UPDATE/DELETE grant.
+
+**notifications** extra: check `status <> 'sent' or sent_at is not null`; partial index on `scheduled_for` where status = 'queued'. **audit_log** extra: check that old_row/new_row match the action (I: new only, U: both, D: old only). **payments**: the app may insert but not update or delete.
 
 **ai_query_log** `T`: id PK, clinic_id, user_id, question text, generated_sql text, status text check in ('ok','rejected','error'), reject_reason text, row_count int, duration_ms int.
 

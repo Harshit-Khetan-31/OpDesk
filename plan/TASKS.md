@@ -41,7 +41,7 @@
 - [x] **T1.5** Migration 002: OPD flow (appointments to prescriptions)  ·  needs: T1.4  ·  prompt: `prompts/T1.5.md`
   - ✔ A DB test proves overlapping appointments for the same doctor raise SQLSTATE 23P01, while a cancelled overlapping one is allowed.
   - ✔ A second primary diagnosis on one consultation fails.
-- [ ] **T1.6** Migration 003: lab, in-patient, billing, system tables  ·  needs: T1.5  ·  prompt: `prompts/T1.6.md`
+- [x] **T1.6** Migration 003: lab, in-patient, billing, system tables  ·  needs: T1.5  ·  prompt: `prompts/T1.6.md`
   - ✔ A DB test proves: two active admissions on one bed fail; `invoice_items.amount` is computed; the app role cannot UPDATE/DELETE audit_log.
 - [ ] **T1.7** Migration 004: triggers  ·  needs: T1.6  ·  prompt: `prompts/T1.7.md`
   - ✔ DB tests: adding invoice items updates totals; a payment equal to the due amount sets `paid`; overpaying raises; updating an appointment status writes an audit row with old/new JSON; `LISTEN queue_<id>` receives a notification (test with two clients).

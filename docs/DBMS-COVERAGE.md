@@ -5,12 +5,12 @@
 | Requirement (from the project brief) | Concept | Where (file → object) | Status |
 |---|---|---|---|
 | ER modelling | entities, attributes, keys, cardinality, participation | `docs/DATA-MODEL.md` §2 (28 entities with PK/FK/UK), §2a (cardinality + participation table), §8 (design decisions) + `docs/assets/er-diagram.svg` | Done (T1.1); Chen-notation version for the report in T8.5 |
-| ER modelling | weak entity | `prescription_items`, `invoice_items` | Planned (T1.5, T1.6) |
+| ER modelling | weak entity | `prescription_items` (PK prescription_id + line_no, `002_opd.sql`), `invoice_items` | prescription_items Done (T1.5); invoice_items Planned (T1.6) |
 | ER modelling | specialization / ISA | `users` → `doctors` (shared PK `doctors.user_id`, `001_core.sql`) | Done (T1.4) |
-| ER modelling | M:N via junction | `consultation_diagnoses`, `prescription_items`, `lab_order_items` | Planned (T1.5, T1.6) |
+| ER modelling | M:N via junction | `consultation_diagnoses`, `prescription_items` (`002_opd.sql`), `lab_order_items` | 002 Done (T1.5); lab Planned (T1.6) |
 | Normalization | FDs (tested in SQL), anomalies, 1NF→2NF→3NF→BCNF, MVD note (4NF), lossy vs lossless join | `docs/NORMALIZATION.md` §0–9, `backend/db/demos/01_normalization.sql` (`demo` schema: `register_unnormalized` → `register_1nf` → `visits_2nf` → `visits`, `patients`, `doctors`, `departments`, `icd_codes`, …; view `register_rebuilt`) | Done (T1.2) |
 | SQL queries | DDL with constraints (PK, FK, UNIQUE, CHECK, NOT NULL, DEFAULT, generated column) | `backend/db/migrations/001–003` | 001 Done (T1.4); 002–003 Planned |
-| SQL queries | advanced constraint | `appointments_no_overlap_excl` (EXCLUDE USING gist) | Planned (T1.5) |
+| SQL queries | advanced constraint | `appointments_no_overlap_excl` (EXCLUDE USING gist … WHERE status not in cancelled/no_show), partial unique index `consultation_diagnoses_one_primary_uniq` (`002_opd.sql`; `tests/db/opd.test.ts`) | Done (T1.5) |
 | SQL queries | user-defined range type + exclusion | `timerange` type, `doctor_schedules_no_overlap_excl` (`001_core.sql`; test `tests/db/core.test.ts`) | Done (T1.4) |
 | Integrity | same-tenant composite foreign keys | `(clinic_id, x_id) → parent(clinic_id, id)` on every tenant child table | 001 Done (T1.4, `doctors_department_fk` test); 002–003 Planned |
 | Joins | inner, left, self/multi-table joins | `backend/db/queries/analytics/*.sql`, `patients/timeline.sql` | Planned (T2.4, T2.10) |

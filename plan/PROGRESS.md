@@ -1,8 +1,8 @@
 # Progress
 
-**Last updated:** 2026-12-02 (T1.4 done; deadline schedule D-008 agreed)
+**Last updated:** 2026-12-02 (T1.5 done)
 **Current phase:** 1 Database
-**Next:** T1.5, migration 002: OPD flow. Day-by-day plan to the 13 Dec presentation: plan/PLAN.md "Deadline schedule" (D-008).
+**Next:** T1.6, migration 003: lab, in-patient, billing, system tables. Day-by-day plan to the 13 Dec presentation: plan/PLAN.md "Deadline schedule" (D-008).
 
 ## Done
 - Scaffold: CLAUDE.md, .claude (agents, commands, skills, hooks), plan, prompts (52 tasks), contracts v1 draft, docs (data model, API notes, coverage map), design tokens.
@@ -14,6 +14,7 @@
 - **T1.2** Normalization: `backend/db/demos/01_normalization.sql` (run with `backend/db/demos/run-demo.ps1` on opdesk_test, re-runnable) builds a 10-row register → 1NF → 2NF → 3NF/BCNF in a `demo` schema; output: 6 FD checks with 0 violations, `lab_code -> price` broken (CBC 300/350), lossy split 16 rows vs 10 (6 spurious), lossless rebuild `original_rows 10 | rebuilt_rows 10 | only_in_original 0 | only_in_rebuilt 0` (EXCEPT ALL both ways). `docs/NORMALIZATION.md` §0–9 filled with FDs, anomalies, example rows per step, BCNF table, deliberate copies, register→OPDesk mapping. check.ps1 passed.
 - **T1.3** Migration runner: `npm run db:migrate [-- --test]`, `db:reset -- --test`, `db:seed` (stub, exits 1 until T1.10). Proof on opdesk_test with a temporary probe file: run 1 `1 applied, 0 already up to date`, run 2 `0 applied, 1 already up to date`; after editing it: "Migration 001_probe_t13.sql was edited after it was applied" + both checksums, exit 1; after reverting: 0 applied. Reset refused for `opdesk` when NODE_ENV=test. `tests/db/migrate.test.ts` 6 tests (order, idempotent, edited/missing/out-of-order files, rollback with line + SQLSTATE 42P01, bad names, own BEGIN, CRLF checksum); backend 11/11 passed; check.ps1 passed. Probe deleted, opdesk_test reset and left empty.
 - **T1.4** Migration 001 (`001_core.sql`): 14 enums, `timerange`, `app_clinic_id()`/`app_user_id()`, 9 tables with named constraints, composite same-clinic FKs, ENABLE+FORCE RLS on all, grants to opdesk_app, `next_mrn()` + MRN trigger. Applied to opdesk_test and opdesk (`1 applied`); `\d+ patients` shows 7 checks, 3 unique keys, composite FK, the forced `patients_tenant` policy and both triggers. `tests/db/core.test.ts` (run as opdesk_app): MRNs OPD-000001/000002 in A and OPD-000001 in B; duplicate MRN in A → 23505 `patients_clinic_mrn_uniq`; bad phones → 23514 `patients_phone_chk`; A sees only A's rows, B's rows invisible, insert into B blocked (42501), update of B touches 0 rows; no context → 0 rows; cross-clinic department → 23503 `doctors_department_fk`; overlapping schedule → 23P01. Vitest now rebuilds opdesk_test from the migrations before every run (globalSetup). 23/23 tests passed.
+- **T1.5** Migration 002 (`002_opd.sql`): appointments (exclusion with WHERE, token unique, time-order checks, 4 indexes), consultations (vitals checks, 1:1), icd_codes + medicines (global, read-only to the app), consultation_diagnoses (one-primary partial unique index), prescriptions, prescription_items (weak); RLS + grants. Applied to opdesk_test and opdesk. `tests/db/opd.test.ts` (opdesk_app): overlap → 23P01 `appointments_no_overlap_excl`; touching slots and another doctor allowed; overlapping a cancelled or no-show appointment allowed; reused token → 23505; second primary diagnosis → 23505 `consultation_diagnoses_one_primary_uniq`; second consultation per appointment rejected; bad frequency rejected; app cannot write catalogs (42501). Suite 34/34.
 - Design direction v2 recorded (PLAN.md section, D-007, new task T3.0 before T3.1).
 
 ## In progress

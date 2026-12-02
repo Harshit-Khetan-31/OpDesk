@@ -358,7 +358,7 @@ PK (patient_id, allergen); clinic_id; severity allergy_severity; notes.
 | checked_in_at, called_at, completed_at, cancelled_at | timestamptz | null; check order (checked_in_at ≤ called_at ≤ completed_at) |
 | **appointments_no_overlap_excl** | | `exclude using gist (doctor_id with =, tstzrange(slot_start, slot_end,'[)') with &&) where (status not in ('cancelled','no_show'))` |
 
-Indexes: (clinic_id, doctor_id, slot_start); (clinic_id, visit_date, status); partial (doctor_id, visit_date) where status in ('booked','checked_in').
+Indexes: (clinic_id, doctor_id, slot_start); (clinic_id, visit_date, status); partial (doctor_id, visit_date) where status in ('booked','checked_in'); (clinic_id, patient_id). Extra checks in 002: `appointments_slot_len_chk` (≤ 2 hours), `appointments_times_chk` covers checked_in ≤ called ≤ completed.
 
 **consultations** `T` (1:1 with appointments)
 id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not null, notes text, bp_systolic smallint (60–260), bp_diastolic smallint (30–160), pulse smallint (20–250), temperature_c numeric(4,1) (30–45), weight_kg numeric(5,1), spo2 smallint (50–100), follow_up_date date null.

@@ -38,7 +38,7 @@
 - [x] **T1.4** Migration 001: core and tenancy tables  ·  needs: T1.1, T1.3  ·  prompt: `prompts/T1.4.md`
   - ✔ `db:migrate` applies it; `\d+ patients` shows the constraints and policy.
   - ✔ A DB test proves: a bad phone fails the check; a duplicate MRN in the same clinic fails; the same MRN in another clinic is allowed; with `app.clinic_id`=A, clinic B rows are invisible.
-- [ ] **T1.5** Migration 002: OPD flow (appointments to prescriptions)  ·  needs: T1.4  ·  prompt: `prompts/T1.5.md`
+- [x] **T1.5** Migration 002: OPD flow (appointments to prescriptions)  ·  needs: T1.4  ·  prompt: `prompts/T1.5.md`
   - ✔ A DB test proves overlapping appointments for the same doctor raise SQLSTATE 23P01, while a cancelled overlapping one is allowed.
   - ✔ A second primary diagnosis on one consultation fails.
 - [ ] **T1.6** Migration 003: lab, in-patient, billing, system tables  ·  needs: T1.5  ·  prompt: `prompts/T1.6.md`

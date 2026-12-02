@@ -432,8 +432,10 @@ id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not 
 | `generate_opd_invoice(p_appointment)` | function | consultation fee + lab items → invoice |
 | `set_updated_at` | trigger fn | updated_at maintenance |
 | `audit_row_change` | trigger fn | audit_log |
-| `invoice_recalc` | trigger fn | totals |
-| `payment_apply` | trigger fn | invoice status, blocks overpayment |
+| `invoices_total` | trigger fn (BEFORE on invoices) | total = subtotal − discount + tax |
+| `invoice_recalc` | trigger fn (AFTER on invoice_items) | re-sums subtotal |
+| `invoice_items_lock` | trigger fn | lines change only while the invoice is `draft` (`invoice_locked:`) |
+| `payment_apply` | trigger fn | locks the invoice `for update`; only `issued`/`partially_paid` take payments (`invoice_not_payable:`); sets `partially_paid`/`paid`; raises `overpayment:` (SQLSTATE P0001) |
 | `queue_notify` | trigger fn | `pg_notify` for the live queue |
 | `signup_clinic(...)` | function, `security definer` | creates the clinic, its counters and the owner user in one transaction. Needed because the RLS policy on `clinics` (`id = app.clinic_id`) cannot allow an insert before the clinic id exists |
 | `auth_find_user(p_slug, p_email)` | function, `security definer` | returns only `user_id, clinic_id, role, password_hash, is_active` for login. Needed because before login there is no `app.clinic_id`, so RLS hides every user. Both functions set `search_path` explicitly and are the only `security definer` functions |

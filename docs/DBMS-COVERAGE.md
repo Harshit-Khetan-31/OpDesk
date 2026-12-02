@@ -19,7 +19,7 @@
 | Aggregation | GROUP BY, HAVING, FILTER, window functions (rank, lag) | `v_doctor_load`, `v_top_diagnoses`, revenue trend | Planned (T1.9) |
 | Views | ordinary views | `v_*` in `006_views.sql` | Planned (T1.9) |
 | Views | materialized view + concurrent refresh | `mv_monthly_clinic_stats` | Planned (T1.9) |
-| Other | triggers | `004_triggers.sql`: audit, invoice_recalc, payment_apply, queue_notify, set_updated_at | Planned (T1.7) |
+| Other | triggers | `004_triggers.sql`: `audit_row_change` (AFTER, TG_ARGV for composite keys, jsonb old/new), `invoices_total` (BEFORE), `invoice_recalc` (AFTER on items), `invoice_items_lock`, `payment_apply` (FOR UPDATE lock, raises `overpayment:`), `queue_notify`; `set_updated_at`, `patients_assign_mrn`, `invoices_assign_no` (001/003). Tests: `tests/db/triggers.test.ts` | Done (T1.7) |
 | Other | stored functions / procedures | `005_functions.sql`: book_appointment, set_appointment_status, discharge_patient, generate_opd_invoice | Planned (T1.8) |
 | Other | transactions, ACID, rollback | migration runner: each migration in one transaction, rolled back whole on error, `pg_advisory_lock` against concurrent runs (`backend/app/scripts/migrate-lib.ts`); `discharge_patient`, /dbms rollback demo | Runner Done (T1.3); rest Planned (T1.8, T6.2) |
 | Other | concurrency control, locking | `for update` in book_appointment, `skip locked` in call-next, race demo | Planned (T1.8, T2.6, T6.2) |
@@ -27,6 +27,6 @@
 | Other | security: roles, GRANT/REVOKE, least privilege | `backend/db/bootstrap.sql`: roles opdesk_owner / opdesk_app (NOBYPASSRLS) / opdesk_ai (read-only, 3s timeout), REVOKE on databases and public schema; per-table grants in 001–003 (no DELETE on clinical/billing rows; `audit_log` SELECT+INSERT only, proven in `tests/db/lab-ipd-billing.test.ts`) | Done (T0.2, T1.4–T1.6) |
 | Other | Row-Level Security (multi-tenancy) | `app_clinic_id()` + `<table>_tenant` policies, ENABLE + FORCE (`001_core.sql`); tested as `opdesk_app` in `tests/db/core.test.ts` | Done on all 26 tenant tables (T1.4–T1.6) |
 | Other | full-text / fuzzy search | `pg_trgm` index on `patients.full_name` | Planned (T1.11) |
-| Other | LISTEN / NOTIFY | `queue_notify` → SSE | Planned (T2.6) |
+| Other | LISTEN / NOTIFY | `queue_notify` trigger → channel `queue_<clinic_id>` (two-connection test in `tests/db/triggers.test.ts`); SSE endpoint in T2.6 | Trigger Done (T1.7); SSE Planned (T2.6) |
 | Other | backup and recovery | `scripts/backup.ps1` (pg_dump / restore) | Planned (T8.3) |
 | Frontend + backend | requirement | `frontend/`, `backend/` | Planned |

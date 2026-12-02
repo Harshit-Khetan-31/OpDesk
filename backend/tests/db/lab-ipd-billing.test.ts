@@ -95,11 +95,14 @@ describe('invoices and items', () => {
     expect(err.code).toBe('428C9'); // cannot insert a non-DEFAULT value into a generated column
   });
 
-  it('enforces total = subtotal − discount + tax and discount ≤ subtotal', async () => {
-    const e1 = await pgError(q('update invoices set subtotal = 100, total = 90 where id = $1', [invoiceId]));
-    expect(e1.constraint).toBe('invoices_total_chk');
-    const e2 = await pgError(q('update invoices set subtotal = 100, discount = 150, total = -50 where id = $1', [invoiceId]));
-    expect(e2.code).toBe('23514');
+  it('keeps total = subtotal − discount + tax and rejects discount > subtotal', async () => {
+    // The invoices_total trigger (004) overwrites a hand-written total with the arithmetic one,
+    // and invoices_total_chk (003) would reject any row where they still differed.
+    const rows = await q<{ subtotal: string; total: string }>(
+      'update invoices set total = 1 where id = $1 returning subtotal, total', [invoiceId]);
+    expect(rows[0]!.total).toBe(rows[0]!.subtotal);
+    const err = await pgError(q('update invoices set discount = 999999 where id = $1', [invoiceId]));
+    expect(err.constraint).toBe('invoices_amounts_chk');
   });
 
   it('rejects an invoice that points at both an appointment and an admission', async () => {
@@ -118,6 +121,7 @@ describe('invoices and items', () => {
 
   it('allows payments to be recorded but never edited or deleted by the app', async () => {
     const user = await q<{ id: string }>('select user_id as id from doctors where user_id = $1', [doctor]);
+    await q("update invoices set status = 'issued', issued_at = now() where id = $1", [invoiceId]);
     await q(`insert into payments (clinic_id, invoice_id, amount, method, received_by) values ($1, $2, 500, 'upi', $3)`,
       [clinic, invoiceId, user[0]!.id]);
     const err = await pgError(q('update payments set amount = 1 where invoice_id = $1', [invoiceId]));

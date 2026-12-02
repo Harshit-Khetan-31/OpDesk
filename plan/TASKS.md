@@ -43,7 +43,7 @@
   - ✔ A second primary diagnosis on one consultation fails.
 - [x] **T1.6** Migration 003: lab, in-patient, billing, system tables  ·  needs: T1.5  ·  prompt: `prompts/T1.6.md`
   - ✔ A DB test proves: two active admissions on one bed fail; `invoice_items.amount` is computed; the app role cannot UPDATE/DELETE audit_log.
-- [ ] **T1.7** Migration 004: triggers  ·  needs: T1.6  ·  prompt: `prompts/T1.7.md`
+- [x] **T1.7** Migration 004: triggers  ·  needs: T1.6  ·  prompt: `prompts/T1.7.md`
   - ✔ DB tests: adding invoice items updates totals; a payment equal to the due amount sets `paid`; overpaying raises; updating an appointment status writes an audit row with old/new JSON; `LISTEN queue_<id>` receives a notification (test with two clients).
 - [ ] **T1.8** Migration 005: functions and procedures  ·  needs: T1.7  ·  prompt: `prompts/T1.8.md`
   - ✔ DB tests for each function, including an illegal transition rejected and booking outside schedule rejected.

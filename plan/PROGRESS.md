@@ -1,8 +1,8 @@
 # Progress
 
-**Last updated:** 2026-12-02 (T1.6 done; Day 1 of the deadline schedule complete)
+**Last updated:** 2026-12-03 (T1.7 done)
 **Current phase:** 1 Database
-**Next:** T1.7, migration 004: triggers (Day 2). Day-by-day plan to the 13 Dec presentation: plan/PLAN.md "Deadline schedule" (D-008).
+**Next:** T1.8, migration 005: functions and procedures (Day 2). Day-by-day plan to the 13 Dec presentation: plan/PLAN.md "Deadline schedule" (D-008).
 
 ## Done
 - Scaffold: CLAUDE.md, .claude (agents, commands, skills, hooks), plan, prompts (52 tasks), contracts v1 draft, docs (data model, API notes, coverage map), design tokens.
@@ -16,12 +16,14 @@
 - **T1.4** Migration 001 (`001_core.sql`): 14 enums, `timerange`, `app_clinic_id()`/`app_user_id()`, 9 tables with named constraints, composite same-clinic FKs, ENABLE+FORCE RLS on all, grants to opdesk_app, `next_mrn()` + MRN trigger. Applied to opdesk_test and opdesk (`1 applied`); `\d+ patients` shows 7 checks, 3 unique keys, composite FK, the forced `patients_tenant` policy and both triggers. `tests/db/core.test.ts` (run as opdesk_app): MRNs OPD-000001/000002 in A and OPD-000001 in B; duplicate MRN in A → 23505 `patients_clinic_mrn_uniq`; bad phones → 23514 `patients_phone_chk`; A sees only A's rows, B's rows invisible, insert into B blocked (42501), update of B touches 0 rows; no context → 0 rows; cross-clinic department → 23503 `doctors_department_fk`; overlapping schedule → 23P01. Vitest now rebuilds opdesk_test from the migrations before every run (globalSetup). 23/23 tests passed.
 - **T1.5** Migration 002 (`002_opd.sql`): appointments (exclusion with WHERE, token unique, time-order checks, 4 indexes), consultations (vitals checks, 1:1), icd_codes + medicines (global, read-only to the app), consultation_diagnoses (one-primary partial unique index), prescriptions, prescription_items (weak); RLS + grants. Applied to opdesk_test and opdesk. `tests/db/opd.test.ts` (opdesk_app): overlap → 23P01 `appointments_no_overlap_excl`; touching slots and another doctor allowed; overlapping a cancelled or no-show appointment allowed; reused token → 23505; second primary diagnosis → 23505 `consultation_diagnoses_one_primary_uniq`; second consultation per appointment rejected; bad frequency rejected; app cannot write catalogs (42501). Suite 34/34.
 - **T1.6** Migration 003 (`003_lab_ipd_billing.sql`): lab_tests/orders/items (price_at_order), wards/beds/admissions (partial unique active-bed and active-patient indexes), invoices (arithmetic, num_nonnulls and issued checks, `next_invoice_no()` + trigger), invoice_items (generated `amount`), payments, notifications, audit_log, ai_query_log; RLS on all 12 via a DO loop; grants (payments, audit_log, ai_query_log insert-only). Applied to both DBs. `tests/db/lab-ipd-billing.test.ts`: second active admission on a bed → 23505 `admissions_bed_active_uniq`, bed free after discharge; 3 × 1200.50 → amount `3601.50`; writing `amount` → 428C9; total/discount checks; appointment+admission → `invoices_source_chk`; INV-yyyy-000001/000002; price_at_order 300 kept after catalog 350; app UPDATE/DELETE on audit_log → 42501 "permission denied for table audit_log"; payment update → 42501. Suite 45/45.
+- **T1.7** Migration 004 (`004_triggers.sql`): audit_row_change on 10 tables (composite keys via TG_ARGV, skips no-op updates), invoices_total + invoice_recalc + invoice_items_lock, payment_apply (locks the invoice, status, overpayment P0001), queue_notify (pg_notify `queue_<clinic>`). Applied to both DBs. `tests/db/triggers.test.ts`: totals 1100 → 750 → 350 → 318 with discount/tax; lines locked after issue; draft refuses payment; 400 → partially_paid, +600 (= due) → paid; 300.01 on 300 → `overpayment:` P0001 and no row kept; appointment status change → audit rows I and U with old/new status and changed_by; invoice_items audit row_pk `invoice:line`; a second connection LISTENing on `queue_<clinic>` gets the JSON payload on commit. Two 003 tests updated for the new trigger behaviour. Suite 53/53 (run from PowerShell).
 - Design direction v2 recorded (PLAN.md section, D-007, new task T3.0 before T3.1).
 
 ## In progress
 _(nothing)_
 
 ## Known issues
+- vitest started failing with "failed to find the current suite" for every file (even the unchanged health test) when launched from Claude's Git Bash shell; the same suite passes from PowerShell (53/53). Cause not found; run tests via PowerShell / check.ps1.
 - psql is not on PATH in the Claude Code bash shell; `_env.ps1` (Assert-Psql) now falls back to `D:\Postgres\bin` (T1.3), so the PowerShell DB scripts work there too.
 - `git status` shows `scripts/check.sh` mode change 100755 to 100644 (Windows file system; no content change).
 - `.gitignore` previously ignored `secrets/.env.example` (the `.env.*` rule); fixed with a `!secrets/.env.example` line after it. The template is untracked until the next commit.

@@ -1,6 +1,6 @@
 // Migration 005: book_appointment, set_appointment_status, generate_opd_invoice, discharge_patient,
 // signup_clinic and auth_find_user, plus a 10-way booking race. All calls run as opdesk_app.
-import pg from 'pg';
+import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appClient, inClinic, pgError } from '../helpers/db.js';
 import { createDoctor, createPatient } from '../helpers/fixtures.js';

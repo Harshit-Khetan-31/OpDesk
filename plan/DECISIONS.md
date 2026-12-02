@@ -29,3 +29,9 @@ The user didn't specify. Change PLAN.md if wrong.
 **Why:** The user wants an attractive, interactive and easy site. 3D impresses on pages people look at; it slows down pages people work in all day.
 **Alternatives considered:** 3D everywhere (slow on clinic PCs, distracting); keep the original calm-only direction (the user found it too plain); a new palette (the user likes the current one).
 **Effect on existing rules:** The design skill's motion rules (no parallax, no decorative loops) will be relaxed **for the public zone only** in T3.0, with a performance budget and a reduced-motion fallback.
+
+## D-008 Deadline: present on 13 Dec 2026, 11-day schedule (2026-12-02)
+**Decision:** Compress the remaining plan into 11 days (PLAN.md "Deadline schedule"). Order: database first (Days 1–3), then the API with tests (4–6), then the UI for the core OPD flow, dashboard, /dbms page and Ask OPDesk (7–10), then report, polish and rehearsal (11). Cut until after the presentation: beds UI, settings screens, patient portal, drill-downs, reminders, full red-team, full security review, cloud deploy, the 3D landing prototype.
+**Why:** The user's submission is on 13 Dec. The DBMS grade rests on Phase 1 and on showing it working, so those are never cut; the cut items either duplicate a DBMS concept already shown or are product polish.
+**Alternatives considered:** keep everything and work faster (would leave half-finished features, against "no fake completeness"); cut the frontend to a minimum (the presentation needs a working product, not only SQL).
+**Effect:** D-006 (4-week timeline) and the D-007 3D prototype are superseded for now. The demo runs locally; deploy is a stretch goal.

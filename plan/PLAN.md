@@ -15,7 +15,27 @@ Owner/admin · Receptionist · Doctor · Patient (portal)
 ## Architecture (see docs/ARCHITECTURE.md)
 Next.js (Vercel) → REST + SSE → Express 5 TypeScript API (Render) → PostgreSQL 17 (Neon), with RLS per clinic. The AI module uses the Claude API and a read-only DB role.
 
-## Phases and timeline (solo)
+## Deadline schedule: present on 13 Dec 2026 (D-008, agreed 2026-12-02)
+The original 28-day plan does not fit: 11 working days remain (2–12 Dec). This schedule replaces the week table below for now. Rule: **finish each day's DB/API work with tests before touching UI**; if a day slips, take from the cut list, never from Phase 1.
+
+| Day | Date | Tasks | Done when |
+|---|---|---|---|
+| 1 | Tue 2 Dec | T1.4, T1.5, T1.6 (migrations 001–003 + DB tests) | all tables exist with RLS; DB tests green |
+| 2 | Wed 3 Dec | T1.7 triggers, T1.8 functions/procedures (incl. 10-parallel booking test) | trigger + concurrency tests green |
+| 3 | Thu 4 Dec | T1.9 views + MV, T1.10 seed, T1.11 EXPLAIN evidence, T1.12 coverage | **DBMS part complete** (show faculty) |
+| 4 | Fri 5 Dec | T2.1 foundation, T2.2 auth, T2.3 doctors/slots (trimmed), T2.4 patients | API tests green |
+| 5 | Sat 6 Dec | T2.5 appointments, T2.6 queue + SSE, T2.7 consultations/prescriptions/labs | race test 1×201 + 19×409 |
+| 6 | Sun 7 Dec | T2.9 invoices/payments (PDF if time), T2.10 analytics, T2.8 discharge endpoint only, T2.11 sweep | full backend suite green |
+| 7 | Mon 8 Dec | T3.0-lite (rules only, no 3D prototype), T3.1 core primitives, T3.3 API client + login + app shell | log in as each seed role |
+| 8 | Tue 9 Dec | T4.1 patients, T4.2 booking, T4.3 reception queue + TV board | booking → queue live in 2 windows |
+| 9 | Wed 10 Dec | T4.4 consultation, T4.5 billing, T3.2 charts + T5.1 dashboard | full OPD flow in the browser |
+| 10 | Thu 11 Dec | T6.1 + T6.2 /dbms "Under the hood" with live demos, T7.1 + T7.2 Ask OPDesk (mock mode; live if a key is set) | demos repeatable 3× |
+| 11 | Fri 12 Dec | T8.1 simple landing, T8.2 polish pass, T8.5 report + viva kit, T8.6 README; **full rehearsal** | rehearsal run end to end on a fresh `db:reset` |
+| — | Sat 13 Dec | **Presentation** (run locally from a freshly seeded DB) | |
+
+**Cut until after 13 Dec** (listed in the report as future work): T4.6 beds UI (tables, triggers and `discharge_patient` still ship and are demoed in SQL), T4.7 settings screens (seed data provides doctors and schedules), T4.8 patient portal, T5.2 drill-downs, T7.3 reminders, T7.4 full red-team (the T7.1 guard tests stay), T8.3 full security review, T8.4 cloud deploy (stretch on Day 11 only if everything else is done), the T3.0 3D hero prototype.
+
+## Phases and timeline (original 28-day plan, superseded by the schedule above)
 | Week | Days | Phase | Outcome |
 |---|---|---|---|
 | 1 | 1 | 0 Setup | tools verified, DB roles, backend and frontend skeletons running |

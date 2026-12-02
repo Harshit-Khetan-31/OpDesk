@@ -6,6 +6,7 @@
 // unless NODE_ENV=development. The database name is read from the server (current_database()),
 // not parsed from the URL.
 import { env } from '../config/env.js';
+import { resetPublicSchema } from './db-admin.js';
 import { connectTarget, runCli } from './db-target.js';
 
 runCli(async () => {
@@ -23,21 +24,7 @@ runCli(async () => {
     }
 
     console.log(`Resetting ${target.database} as ${target.role}: dropping every table, view, function and type in public.`);
-    await target.client.query('begin');
-    try {
-      await target.client.query('drop schema if exists public cascade');
-      await target.client.query('create schema public');
-      // Same rights as a fresh database: everyone may look up names in public, only the owner creates objects.
-      await target.client.query('grant usage on schema public to public');
-      // Dropping public also dropped the extensions in it. All three are "trusted", so the owner may recreate them.
-      await target.client.query('create extension if not exists btree_gist');
-      await target.client.query('create extension if not exists pg_trgm');
-      await target.client.query('create extension if not exists pgcrypto');
-      await target.client.query('commit');
-    } catch (err) {
-      await target.client.query('rollback');
-      throw err;
-    }
+    await resetPublicSchema(target.client);
     console.log(`Reset done. Next: npm run db:migrate${isTestDb ? ' -- --test' : ''}`);
   } finally {
     await target.client.end();

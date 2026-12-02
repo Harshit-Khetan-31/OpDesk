@@ -265,6 +265,8 @@ erDiagram
 | `notify_status` | `queued`, `sent`, `failed`, `cancelled` |
 
 ## 4. Tables
+**Tenant context (001):** `app_clinic_id()` / `app_user_id()` read `app.clinic_id` / `app.user_id` with `nullif(…, '')`, because after a `SET LOCAL` ends the setting reads as `''`, which would make `::bigint` fail instead of matching no rows. Every policy is `using (clinic_id = app_clinic_id()) with check (clinic_id = app_clinic_id())` (on `clinics`: `id = app_clinic_id()`). Schema `public`: `usage` for `opdesk_app` and `opdesk_ai` only. `opdesk_app` has no INSERT/DELETE on `clinics` (signup goes through `signup_clinic()`) and no DELETE on `users`, `departments`, `doctors`, `patients`.
+
 Notation: **PK**, FK → target, `T` = tenant table (has `clinic_id`, RLS policy, `clinic_id` index). Every table has `created_at timestamptz not null default now()`; mutable ones have `updated_at`.
 
 **Same-clinic foreign keys (rule for every `T` table, decided in T1.1):** a plain FK such as `patient_id → patients(id)` is checked by Postgres *without* RLS, so a bug could link clinic A's appointment to clinic B's patient. To make that impossible, every tenant parent gets `unique (clinic_id, id)` (for `doctors`: `unique (clinic_id, user_id)`), and every tenant child references it **with both columns**: `foreign key (clinic_id, patient_id) references patients (clinic_id, id)`. The tables below list FKs by their single column for readability; the migrations use the composite form. FKs to global catalogs (`icd_codes`, `medicines`) and to `clinics` itself stay single-column.
@@ -282,7 +284,7 @@ Notation: **PK**, FK → target, `T` = tenant table (has `clinic_id`, RLS policy
 | timezone | text | not null default `Asia/Kolkata` |
 | plan | text | not null default `trial`, check in (`trial`,`basic`,`pro`) |
 
-**clinic_counters** `T`: PK (clinic_id, counter_name) where counter_name in ('mrn','invoice'); last_value bigint not null default 0. Locked `for update` by `next_mrn()` / `next_invoice_no()` so numbers are gap-free per clinic.
+**clinic_counters** `T`: PK (clinic_id, counter_name) where counter_name in ('mrn','invoice'); last_value bigint not null default 0. Incremented by `next_mrn()` / `next_invoice_no()` with a single upsert (`insert … on conflict do update … returning`), which row-locks the counter, so numbers are gap-free per clinic. The `patients_assign_mrn_trg` BEFORE INSERT trigger calls `next_mrn()` when an insert gives no `mrn` (001).
 
 **users** `T`
 | column | type | rules |

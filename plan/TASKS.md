@@ -2,6 +2,7 @@
 
 > Work one id at a time: `/task <id>`. Tick only when the acceptance criteria were **shown** to pass (`/checkpoint` does this).
 > `needs:` = dependencies. ⭐ = stretch (cut first if behind schedule). Generated from scripts/gen_tasks.py; edit the text here freely afterwards.
+> ✂ = deferred until after the 13 Dec presentation (D-008). Day-by-day order: plan/PLAN.md "Deadline schedule".
 > Proposed new tasks go in the "Proposed" section at the bottom. The user approves them.
 
 
@@ -34,7 +35,7 @@
 - [x] **T1.3** Migration runner and scripts  ·  needs: T0.3  ·  prompt: `prompts/T1.3.md`
   - ✔ Running migrate twice is idempotent (shows "0 applied").
   - ✔ Editing an applied migration makes the runner fail with a clear message (then revert).
-- [ ] **T1.4** Migration 001: core and tenancy tables  ·  needs: T1.1, T1.3  ·  prompt: `prompts/T1.4.md`
+- [x] **T1.4** Migration 001: core and tenancy tables  ·  needs: T1.1, T1.3  ·  prompt: `prompts/T1.4.md`
   - ✔ `db:migrate` applies it; `\d+ patients` shows the constraints and policy.
   - ✔ A DB test proves: a bad phone fails the check; a duplicate MRN in the same clinic fails; the same MRN in another clinic is allowed; with `app.clinic_id`=A, clinic B rows are invisible.
 - [ ] **T1.5** Migration 002: OPD flow (appointments to prescriptions)  ·  needs: T1.4  ·  prompt: `prompts/T1.5.md`
@@ -112,11 +113,11 @@
   - ✔ A full consultation completes and creates an invoice; keyboard-only completion is possible.
 - [ ] **T4.5** Billing screens  ·  needs: T4.4, T2.9  ·  prompt: `prompts/T4.5.md`
   - ✔ Partial then full payment updates status badges live.
-- [ ] **T4.6** Beds ward map, admit and discharge  ·  needs: T4.5, T2.8  ·  prompt: `prompts/T4.6.md`
+- [ ] ✂ **T4.6** Beds ward map, admit and discharge  ·  needs: T4.5, T2.8  ·  prompt: `prompts/T4.6.md`
   - ✔ Admit → discharge → invoice works end to end.
-- [ ] **T4.7** Settings: departments, doctors, schedules, staff, clinic  ·  needs: T3.3, T2.3  ·  prompt: `prompts/T4.7.md`
+- [ ] ✂ **T4.7** Settings: departments, doctors, schedules, staff, clinic  ·  needs: T3.3, T2.3  ·  prompt: `prompts/T4.7.md`
   - ✔ A new doctor with a schedule immediately shows slots in the booking flow.
-- [ ] **T4.8** Patient portal ⭐  ·  needs: T4.5  ·  prompt: `prompts/T4.8.md`
+- [ ] ✂ **T4.8** Patient portal ⭐  ·  needs: T4.5  ·  prompt: `prompts/T4.8.md`
   - ✔ A patient sees only their own data (try another patient's invoice id → 404).
 
 ## Phase 5: Analytics dashboard (Days 19–21)
@@ -124,7 +125,7 @@
 - [ ] **T5.1** Owner analytics dashboard  ·  needs: T2.10, T3.2  ·  prompt: `prompts/T5.1.md`
   - ✔ Numbers match a direct SQL query on 3 spot checks (paste them).
   - ✔ /ui-check /app/dashboard passes.
-- [ ] **T5.2** Drill-downs and CSV export  ·  needs: T5.1  ·  prompt: `prompts/T5.2.md`
+- [ ] ✂ **T5.2** Drill-downs and CSV export  ·  needs: T5.1  ·  prompt: `prompts/T5.2.md`
   - ✔ The drill-down count equals the cell/bar value.
 
 ## Phase 6: DBMS showcase ("Under the hood") (Days 21–22)
@@ -140,9 +141,9 @@
   - ✔ 10 question tests in mock mode; 10 injection attempts rejected (see red-teamer); in live mode (if the key exists) 6 suggested questions give correct answers checked against SQL.
 - [ ] **T7.2** Ask OPDesk UI  ·  needs: T7.1, T3.2  ·  prompt: `prompts/T7.2.md`
   - ✔ /ui-check /app/ask passes; the SQL shown matches what ran.
-- [ ] **T7.3** Appointment reminders ⭐  ·  needs: T2.5  ·  prompt: `prompts/T7.3.md`
+- [ ] ✂ **T7.3** Appointment reminders ⭐  ·  needs: T2.5  ·  prompt: `prompts/T7.3.md`
   - ✔ In mock mode, the notifications for tomorrow's appointments move from queued to sent.
-- [ ] **T7.4** Red-team the AI and tenant isolation  ·  needs: T7.1, T2.11  ·  prompt: `prompts/T7.4.md`
+- [ ] ✂ **T7.4** Red-team the AI and tenant isolation  ·  needs: T7.1, T2.11  ·  prompt: `prompts/T7.4.md`
   - ✔ docs/SECURITY.md has the results table with all items passing, or listed as known limitations with reasons.
 
 ## Phase 8: Polish, security, deploy, report (Days 25–28)
@@ -151,9 +152,9 @@
   - ✔ /ui-check / passes; the design-critic slop test is clean.
 - [ ] **T8.2** Polish pass: states, responsiveness, accessibility  ·  needs: T4.7, T5.2, T7.2  ·  prompt: `prompts/T8.2.md`
   - ✔ A table of routes × checks in PROGRESS.md, all ticked.
-- [ ] **T8.3** Security review and threat model  ·  needs: T7.4  ·  prompt: `prompts/T8.3.md`
+- [ ] ✂ **T8.3** Security review and threat model  ·  needs: T7.4  ·  prompt: `prompts/T8.3.md`
   - ✔ No open high-severity findings; backup and restore tested on the test DB.
-- [ ] **T8.4** Deploy (Neon + Render + Vercel)  ·  needs: T8.3  ·  prompt: `prompts/T8.4.md`
+- [ ] ✂ **T8.4** Deploy (Neon + Render + Vercel)  ·  needs: T8.3  ·  prompt: `prompts/T8.4.md`
   - ✔ The live URL works: login as the demo owner, book, queue, consult, bill, dashboard, ask.
 - [ ] **T8.5** College report and viva kit  ·  needs: T8.2  ·  prompt: `prompts/T8.5.md`
   - ✔ The report has no "Planned" items left for built features; every screenshot is current.

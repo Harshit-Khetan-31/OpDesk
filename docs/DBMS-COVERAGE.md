@@ -6,13 +6,13 @@
 |---|---|---|---|
 | ER modelling | entities, attributes, keys, cardinality, participation | `docs/DATA-MODEL.md` §2 (28 entities with PK/FK/UK), §2a (cardinality + participation table), §8 (design decisions) + `docs/assets/er-diagram.svg` | Done (T1.1); Chen-notation version for the report in T8.5 |
 | ER modelling | weak entity | `prescription_items`, `invoice_items` | Planned (T1.5, T1.6) |
-| ER modelling | specialization / ISA | `users` → `doctors` | Planned (T1.4) |
+| ER modelling | specialization / ISA | `users` → `doctors` (shared PK `doctors.user_id`, `001_core.sql`) | Done (T1.4) |
 | ER modelling | M:N via junction | `consultation_diagnoses`, `prescription_items`, `lab_order_items` | Planned (T1.5, T1.6) |
 | Normalization | FDs (tested in SQL), anomalies, 1NF→2NF→3NF→BCNF, MVD note (4NF), lossy vs lossless join | `docs/NORMALIZATION.md` §0–9, `backend/db/demos/01_normalization.sql` (`demo` schema: `register_unnormalized` → `register_1nf` → `visits_2nf` → `visits`, `patients`, `doctors`, `departments`, `icd_codes`, …; view `register_rebuilt`) | Done (T1.2) |
-| SQL queries | DDL with constraints (PK, FK, UNIQUE, CHECK, NOT NULL, DEFAULT, generated column) | `backend/db/migrations/001–003` | Planned |
+| SQL queries | DDL with constraints (PK, FK, UNIQUE, CHECK, NOT NULL, DEFAULT, generated column) | `backend/db/migrations/001–003` | 001 Done (T1.4); 002–003 Planned |
 | SQL queries | advanced constraint | `appointments_no_overlap_excl` (EXCLUDE USING gist) | Planned (T1.5) |
-| SQL queries | user-defined range type + exclusion | `timerange` type, `doctor_schedules_no_overlap_excl` | Planned (T1.4) |
-| Integrity | same-tenant composite foreign keys | `(clinic_id, x_id) → parent(clinic_id, id)` on every tenant child table | Planned (T1.4–T1.6) |
+| SQL queries | user-defined range type + exclusion | `timerange` type, `doctor_schedules_no_overlap_excl` (`001_core.sql`; test `tests/db/core.test.ts`) | Done (T1.4) |
+| Integrity | same-tenant composite foreign keys | `(clinic_id, x_id) → parent(clinic_id, id)` on every tenant child table | 001 Done (T1.4, `doctors_department_fk` test); 002–003 Planned |
 | Joins | inner, left, self/multi-table joins | `backend/db/queries/analytics/*.sql`, `patients/timeline.sql` | Planned (T2.4, T2.10) |
 | Subqueries | correlated, EXISTS / NOT EXISTS, IN, scalar | `v_outstanding_invoices`, `queries/analytics/*` | Planned (T1.9, T2.10) |
 | Set operations | UNION ALL, EXCEPT | `patients/timeline.sql`; normalization lossless check (`EXCEPT ALL` both ways, `UNION ALL` FD report in `01_normalization.sql`) | EXCEPT/UNION ALL Done (T1.2); timeline Planned |
@@ -25,7 +25,7 @@
 | Other | concurrency control, locking | `for update` in book_appointment, `skip locked` in call-next, race demo | Planned (T1.8, T2.6, T6.2) |
 | Other | indexing + query optimization | `007_indexes.sql`, `docs/RESULTS.md` (EXPLAIN ANALYZE) | Planned (T1.11) |
 | Other | security: roles, GRANT/REVOKE, least privilege | `backend/db/bootstrap.sql`: roles opdesk_owner / opdesk_app (NOBYPASSRLS) / opdesk_ai (read-only, 3s timeout), REVOKE on databases and public schema; table grants in migrations | Roles Done (T0.2); table grants Planned (T1.4+) |
-| Other | Row-Level Security (multi-tenancy) | policies in every tenant migration | Planned (T1.4) |
+| Other | Row-Level Security (multi-tenancy) | `app_clinic_id()` + `<table>_tenant` policies, ENABLE + FORCE (`001_core.sql`); tested as `opdesk_app` in `tests/db/core.test.ts` | 001 Done (T1.4); later tables Planned |
 | Other | full-text / fuzzy search | `pg_trgm` index on `patients.full_name` | Planned (T1.11) |
 | Other | LISTEN / NOTIFY | `queue_notify` → SSE | Planned (T2.6) |
 | Other | backup and recovery | `scripts/backup.ps1` (pg_dump / restore) | Planned (T8.3) |

@@ -26,6 +26,7 @@
 _(nothing)_
 
 ## Known issues
+- `npm test` rebuilds `opdesk_test` from the migrations at the start of every run (vitest globalSetup), so the test DB is empty after tests. Seeded demo data lives in the dev DB `opdesk`; re-seed the test DB only if needed with `npm run db:seed -- --test`. Re-seed `opdesk` on the morning of the 13 Dec presentation (`db:reset`, `db:migrate`, `db:seed`) so today's queue is live.
 - vitest started failing with "failed to find the current suite" for every file (even the unchanged health test) when launched from Claude's Git Bash shell; the same suite passes from PowerShell (53/53). Cause not found; run tests via PowerShell / check.ps1.
 - psql is not on PATH in the Claude Code bash shell; `_env.ps1` (Assert-Psql) now falls back to `D:\Postgres\bin` (T1.3), so the PowerShell DB scripts work there too.
 - `git status` shows `scripts/check.sh` mode change 100755 to 100644 (Windows file system; no content change).

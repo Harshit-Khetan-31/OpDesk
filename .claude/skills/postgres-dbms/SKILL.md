@@ -35,7 +35,7 @@ create policy patients_tenant on patients
 create index patients_clinic_idx on patients (clinic_id);
 ```
 The API sets context per transaction: `select set_config('app.clinic_id', $1, true)` (the `true` = local to the transaction). Global catalogs (`icd_codes`, `medicines`) have no `clinic_id` and no RLS. They are read-only to the app.
-`ai_*` views are created **with** `security_invoker = true` so RLS applies through them, and `opdesk_ai` sessions also set `app.clinic_id`.
+`ai_*` views are **definer-rights** views with `security_barrier = true` and an explicit `where clinic_id = app_clinic_id()` (T1.9 decision: `security_invoker` would need SELECT on the base tables for `opdesk_ai`, which must not read `patients`). `opdesk_ai` sessions set `app.clinic_id`; with no context the views are empty. Dashboard `v_*` views are `security_invoker = true`.
 
 ## Signature DBMS features (and where they go)
 1. **No double booking:** an exclusion constraint (needs `btree_gist`):

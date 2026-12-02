@@ -420,7 +420,10 @@ id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not 
 | `v_outstanding_invoices` | invoice, total, paid, due, days overdue | correlated subquery / lateral |
 | `v_patient_visit_summary` | per patient: visits, last visit, lifetime billed | aggregation |
 | `mv_monthly_clinic_stats` (materialized) | month KPIs | materialized view + unique index + concurrent refresh |
-| `ai_*` views | privacy-safe projections for the AI | security_invoker views, least privilege |
+| `v_monthly_clinic_stats` | the MV filtered to `app_clinic_id()` (the only way the app reads it) | definer view, security_barrier |
+| `ai_appointments`, `ai_doctors`, `ai_patients`, `ai_diagnoses`, `ai_revenue`, `ai_payments`, `ai_beds` | privacy-safe projections for the AI (ids, dates, categories, amounts; no patient names/phones/addresses/notes) | **definer-rights** views with `security_barrier` and an explicit `where clinic_id = app_clinic_id()`; only `opdesk_ai` may select them. Not `security_invoker`: that would require giving `opdesk_ai` SELECT on the base tables (including `patients`) |
+
+All `v_*` views are `security_invoker = true`, so base-table RLS filters them. 006 also adds SELECT-only `<table>_owner_read` policies `to opdesk_owner` on every tenant table (the owner must read all clinics to refresh the MV and to run pg_dump; FORCE RLS still governs its writes), and grants `opdesk_ai` CONNECT on the current database.
 
 ## 6. Functions, procedures and triggers
 | Name | Kind | Purpose |

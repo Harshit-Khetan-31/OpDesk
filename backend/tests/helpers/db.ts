@@ -4,12 +4,21 @@
 import pg from 'pg';
 import { env } from '../../app/config/env.js';
 
-/** DATABASE_URL (opdesk_app's login) pointed at the test database named in DATABASE_URL_TEST. */
-function appTestUrl(): string {
+/** A role's login URL pointed at the test database named in DATABASE_URL_TEST. */
+function onTestDb(loginUrl: string): string {
   const testDb = new URL(env.DATABASE_URL_TEST as string).pathname;
-  const url = new URL(env.DATABASE_URL);
+  const url = new URL(loginUrl);
   url.pathname = testDb;
   return url.toString();
+}
+const appTestUrl = () => onTestDb(env.DATABASE_URL);
+
+/** opdesk_test as opdesk_ai (read-only role of "Ask OPDesk"). */
+export async function aiClient(): Promise<pg.Client> {
+  if (!env.DATABASE_URL_READONLY) throw new Error('DATABASE_URL_READONLY is not set');
+  const c = new pg.Client({ connectionString: onTestDb(env.DATABASE_URL_READONLY) });
+  await c.connect();
+  return c;
 }
 
 export async function ownerClient(): Promise<pg.Client> {

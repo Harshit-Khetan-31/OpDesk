@@ -48,7 +48,7 @@
 - [x] **T1.8** Migration 005: functions and procedures  ·  needs: T1.7  ·  prompt: `prompts/T1.8.md`
   - ✔ DB tests for each function, including an illegal transition rejected and booking outside schedule rejected.
   - ✔ A concurrency test: 10 parallel `book_appointment` calls for one slot → exactly 1 success.
-- [ ] **T1.9** Migration 006: views and materialized view  ·  needs: T1.8  ·  prompt: `prompts/T1.9.md`
+- [x] **T1.9** Migration 006: views and materialized view  ·  needs: T1.8  ·  prompt: `prompts/T1.9.md`
   - ✔ Each view returns sensible numbers on seed data (run after T1.10; until then, test with a small fixture).
   - ✔ `opdesk_ai` can select `ai_appointments` but not `patients` (permission denied shown).
 - [ ] **T1.10** Seed realistic data  ·  needs: T1.9  ·  prompt: `prompts/T1.10.md`

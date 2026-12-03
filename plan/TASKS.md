@@ -56,7 +56,7 @@
   - ✔ The no-show rate is about 11%, there are visible peak hours, and `v_daily_revenue` has 12 months of data.
 - [x] **T1.11** Indexes with EXPLAIN evidence  ·  needs: T1.10  ·  prompt: `prompts/T1.11.md`
   - ✔ RESULTS.md has 4 before/after pairs with real numbers and plan node names (Seq Scan → Index/Bitmap Scan).
-- [ ] **T1.12** DBMS coverage map v1  ·  needs: T1.11  ·  prompt: `prompts/T1.12.md`
+- [x] **T1.12** DBMS coverage map v1  ·  needs: T1.11  ·  prompt: `prompts/T1.12.md`
   - ✔ No row says "TBD"; every reference exists (verify with grep).
 
 ## Phase 2: Backend API (Days 7–12)

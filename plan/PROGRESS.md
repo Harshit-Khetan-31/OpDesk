@@ -1,8 +1,8 @@
 # Progress
 
-**Last updated:** 2026-12-03 (T1.10 done)
+**Last updated:** 2026-12-03 (T1.11 done)
 **Current phase:** 1 Database
-**Next:** T1.11, indexes with EXPLAIN evidence (Day 3). Day-by-day plan: plan/PLAN.md "Deadline schedule" (D-008).
+**Next:** T1.12, DBMS coverage map v1 (Day 3). Day-by-day plan: plan/PLAN.md "Deadline schedule" (D-008). Day-by-day plan: plan/PLAN.md "Deadline schedule" (D-008).
 
 ## Done
 - Scaffold: CLAUDE.md, .claude (agents, commands, skills, hooks), plan, prompts (52 tasks), contracts v1 draft, docs (data model, API notes, coverage map), design tokens.
@@ -21,11 +21,13 @@
 - **T1.9** Migration 006 (`006_views.sql`): 7 `v_*` views (security_invoker), `mv_monthly_clinic_stats` + unique index + `refresh_monthly_stats()` + clinic-filtered wrapper, 7 `ai_*` views (definer rights, security_barrier, explicit clinic filter, no PII), owner read policies, ai CONNECT. `tests/db/views.test.ts` on a hand-computed fixture (another clinic's data present): doctor load 4/3/1/1, avg consult 12.0 min, wait 10.0; Monday 10:00 no-show 25.0 %; daily revenue 2 Nov 1500 invoiced / 300 collected / 900 outstanding, 3 Nov 300 collected (multi-payment invoice not double-counted); outstanding 400 + 500; J06.9 rank 1; beds 3/1/2/33.3 %; patient summary; MV Nov 4 appts / 1500 / 600, wrapper shows only own clinic; app reading the raw MV → 42501; opdesk_ai reads ai_appointments (3 completed, 1 no-show, 1 cancelled) but `select * from patients` → "permission denied for table patients"; no context → 0 rows; ai_patients columns have no PII; create table as ai → 25006. Suite 78/78. Views are checked again on seed data in T1.10.
 - **T1.10** Seed: `app/scripts/seed.ts` + `db/seeds/history.sql` + `icd_codes.csv` (179) + `medicines.csv` (232) + `seeds/README.md` (demo logins, password Demo@1234). `db:reset -- --test && db:migrate -- --test && db:seed -- --test` → 93.7 s; dev DB `opdesk` seeded in 88.8 s. Row counts: 6,000 patients, ~43,400 appointments (991 upcoming via book_appointment), ~36,000 consultations, ~44,500 diagnoses, ~83,000 prescription items, ~11,000 lab orders, ~36,000 invoices, ~40,000 payments, 64 admissions. Checks: no-show 11.1 %, cancelled 1.9 %, `v_daily_revenue` covers 13 calendar months; visits by hour 10:00=9,775 11:00=9,839 12:00=7,385 17:00=5,655 18:00=5,653 19:00=4,335. Views on Pune: monthly KPIs with a Jul–Sep peak (1,621 visits in July), top diagnosis R50.9 fever in Aug–Sep and J06.9 URTI in Oct–Nov, Monday busiest, no-shows 10.7–11.7 % per weekday, bed occupancy 37.5 %, avg wait ~23 min. Four seeding bugs fixed (see LESSONS.md); lint fix: the section error keeps `{ cause }`. Commit runs only after check.ps1 prints CHECK PASSED.
 - Design direction v2 recorded (PLAN.md section, D-007, new task T3.0 before T3.1).
+- **T1.11** Migration 007 (`007_indexes.sql`): GIN trigram `patients_full_name_trgm_idx`, `payments_clinic_paid_at_idx (clinic_id, paid_at)` (redundant `payments_clinic_idx` dropped), partial `invoices_open_issued_idx (clinic_id, issued_at) where status in ('issued','partially_paid')`, and `search_patients_by_name()` (SECURITY DEFINER, own clinic filter; D-009) because under RLS the non-leakproof ILIKE can never use the trigram index (Seq Scan even with enable_seqscan=off). Applied to dev `opdesk`. `docs/RESULTS.md` has 4 before/after pairs measured as opdesk_app (3 runs each): Q1 Seq Scan 268 buffers → Bitmap Index Scan 62 buffers, 1.4 ms; Q2 day list (index from 002, before measured in a rolled-back drop) Bitmap on clinic only 395 → Index Scan `appointments_token_uniq` 74; Q3 Index Scan + Filter (14,191 removed) 215 → Bitmap Index Scan 26; Q4 Parallel Bitmap + Sort 173–249 ms / 496 → Index Scan on the partial index, no Sort, 1.4–4.6 ms / 250. Demo queries `backend/db/demos/03_explain.sql`; `psql.ps1 -App` switch connects as opdesk_app. `tests/db/indexes.test.ts` 7 tests; backend 85/85, typecheck + lint ok (backend and frontend).
 
 ## In progress
 _(nothing)_
 
 ## Known issues
+- `.codex/` and `.agents/` (other agent tools' folders, appeared 2026-12-03) are git-ignored at the user's request, so check.ps1's guard scan skips them.
 - `npm test` rebuilds `opdesk_test` from the migrations at the start of every run (vitest globalSetup), so the test DB is empty after tests. Seeded demo data lives in the dev DB `opdesk`; re-seed the test DB only if needed with `npm run db:seed -- --test`. Re-seed `opdesk` on the morning of the 13 Dec presentation (`db:reset`, `db:migrate`, `db:seed`) so today's queue is live.
 - vitest started failing with "failed to find the current suite" for every file (even the unchanged health test) when launched from Claude's Git Bash shell; the same suite passes from PowerShell (53/53). Cause not found; run tests via PowerShell / check.ps1.
 - psql is not on PATH in the Claude Code bash shell; `_env.ps1` (Assert-Psql) now falls back to `D:\Postgres\bin` (T1.3), so the PowerShell DB scripts work there too.

@@ -328,7 +328,7 @@ Notation: **PK**, FK → target, `T` = tenant table (has `clinic_id`, RLS policy
 | clinic_id | bigint | FK |
 | user_id | bigint | null, unique, FK → users (portal login) |
 | mrn | text | not null; unique (clinic_id, mrn); format `OPD-000123`; assigned by `next_mrn(clinic_id)`, which locks the clinic's `clinic_counters` row, so numbers are per clinic and gap-free (a Postgres sequence would be global and can leave gaps after a rollback) |
-| full_name | text | not null; GIN trigram index |
+| full_name | text | not null; GIN trigram index `patients_full_name_trgm_idx` (007), used through `search_patients_by_name()` (RLS blocks it for plain queries, see §6) |
 | gender | gender | not null |
 | date_of_birth | date | not null, check ≤ current_date |
 | phone | text | not null, check |
@@ -395,10 +395,11 @@ id PK, clinic_id, appointment_id unique FK (not null), chief_complaint text not 
 **invoices** `T`: id PK, clinic_id, invoice_no text (unique per clinic, `INV-2026-000123`), patient_id, appointment_id null unique, admission_id null unique, status invoice_status default `draft`, subtotal, discount, tax, total numeric(12,2) (maintained by trigger; check total = subtotal − discount + tax, discount ≤ subtotal), issued_at, notes.
 - check `num_nonnulls(appointment_id, admission_id) <= 1`; check `status = 'draft' or issued_at is not null`
 - `invoice_no` is filled by the `invoices_assign_no_trg` BEFORE INSERT trigger from `next_invoice_no()` (003)
+- indexes: (clinic_id, status); (clinic_id, patient_id); partial `invoices_open_issued_idx` (clinic_id, issued_at) where status in ('issued','partially_paid') for the outstanding list (007)
 
 **invoice_items** `T` (**weak**): PK (invoice_id, line_no); clinic_id; item_type; description; quantity numeric(10,2) > 0; unit_price numeric(12,2) ≥ 0; amount numeric(12,2) **generated always as (quantity * unit_price) stored**.
 
-**payments** `T`: id PK, clinic_id, invoice_id FK, amount numeric(12,2) > 0, method payment_method, reference text, paid_at timestamptz default now(), received_by → users. Trigger rejects overpayment.
+**payments** `T`: id PK, clinic_id, invoice_id FK, amount numeric(12,2) > 0, method payment_method, reference text, paid_at timestamptz default now(), received_by → users. Trigger rejects overpayment. Indexes: (invoice_id); (clinic_id, paid_at) for date-range revenue (007, replaces the plain clinic_id index).
 
 ### System
 **notifications** `T`: id PK, clinic_id, patient_id, appointment_id null, channel, template text, payload jsonb, status notify_status, scheduled_for timestamptz, sent_at, provider_ref, error.
@@ -441,7 +442,8 @@ All `v_*` views are `security_invoker = true`, so base-table RLS filters them. 0
 | `payment_apply` | trigger fn | locks the invoice `for update`; only `issued`/`partially_paid` take payments (`invoice_not_payable:`); sets `partially_paid`/`paid`; raises `overpayment:` (SQLSTATE P0001) |
 | `queue_notify` | trigger fn | `pg_notify` for the live queue |
 | `signup_clinic(...)` | function, `security definer` | creates the clinic, its counters and the owner user in one transaction. Needed because the RLS policy on `clinics` (`id = app.clinic_id`) cannot allow an insert before the clinic id exists |
-| `auth_find_user(p_slug, p_email)` | function, `security definer` | returns only `user_id, clinic_id, role, password_hash, is_active` for login. Needed because before login there is no `app.clinic_id`, so RLS hides every user. Both functions set `search_path` explicitly and are the only `security definer` functions. Because FORCE RLS also binds the owner, 005 adds SELECT-only policies `clinics_owner_lookup` and `users_owner_lookup` that apply `to opdesk_owner` only |
+| `auth_find_user(p_slug, p_email)` | function, `security definer` | returns only `user_id, clinic_id, role, password_hash, is_active` for login. Needed because before login there is no `app.clinic_id`, so RLS hides every user. Both functions set `search_path` explicitly. Because FORCE RLS also binds the owner, 005 adds SELECT-only policies `clinics_owner_lookup` and `users_owner_lookup` that apply `to opdesk_owner` only |
+| `search_patients_by_name(p_query, p_limit default 20)` | function, `security definer`, stable (007) | substring search on `full_name` (ILIKE, escaped wildcards, ≥ 2 chars, limit 1–50) ordered by trigram similarity; filters `clinic_id = app_clinic_id()` itself. Needed because under RLS the non-leakproof ILIKE operator cannot use the trigram index (evidence in `docs/RESULTS.md` Q1). Execute granted to `opdesk_app` only |
 
 ## 7. Seed data (T1.10)
 `npm run db:seed` (`app/scripts/seed.ts` + `db/seeds/history.sql`, ~90 s): 3 clinics (Sanjeevani Clinic Pune, Narmada Nursing Home Indore, Periyar Family Clinic Kochi) · 25 doctors in 8 departments · **6,000 patients** (Faker `en_IN`, fixed seed; raised from the 2,000 first planned so visits per patient stay realistic at ~43,000 visits a year) · 12 months of appointments up to now plus the coming week booked through `book_appointment()` · Monday, post-holiday, seasonal and 10:00–12:30 / 17:00–19:30 peaks · ~11 % no-shows (higher for online bookings and before 11:00) · consultations with department-specific ICD-10 codes, prescriptions with 1–4 items, lab orders on ~30 % of visits with a mid-year price rise · 2 wards per clinic, ~60 admissions, 3 current in-patients per clinic · invoices and payments (UPI-heavy, ~8 % part-paid, ~3 % unpaid). The history is generated set-based with user triggers off on the bulk tables (so `audit_log` holds only live changes). Demo logins and details: `backend/db/seeds/README.md`.

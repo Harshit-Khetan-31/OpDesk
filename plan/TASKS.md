@@ -54,7 +54,7 @@
 - [x] **T1.10** Seed realistic data  ·  needs: T1.9  ·  prompt: `prompts/T1.10.md`
   - ✔ `npm run db:reset && npm run db:migrate && npm run db:seed` completes in under 2 minutes; show row counts per table.
   - ✔ The no-show rate is about 11%, there are visible peak hours, and `v_daily_revenue` has 12 months of data.
-- [ ] **T1.11** Indexes with EXPLAIN evidence  ·  needs: T1.10  ·  prompt: `prompts/T1.11.md`
+- [x] **T1.11** Indexes with EXPLAIN evidence  ·  needs: T1.10  ·  prompt: `prompts/T1.11.md`
   - ✔ RESULTS.md has 4 before/after pairs with real numbers and plan node names (Seq Scan → Index/Bitmap Scan).
 - [ ] **T1.12** DBMS coverage map v1  ·  needs: T1.11  ·  prompt: `prompts/T1.12.md`
   - ✔ No row says "TBD"; every reference exists (verify with grep).

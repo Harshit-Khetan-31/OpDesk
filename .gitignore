@@ -44,3 +44,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Other agent tool folders (not part of the project)
+.codex/
+.agents/

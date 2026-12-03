@@ -6,7 +6,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import pg from 'pg';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { appDatabaseUrl } from '../../app/config/env.js';
+import { env } from '../../app/config/env.js';
+
+// Migrations run as the owner role, so these tests use DATABASE_URL_TEST (opdesk_owner on opdesk_test).
+const ownerUrl = env.DATABASE_URL_TEST as string;
 import { checksumOf, MigrationError, runMigrations } from '../../app/scripts/migrate-lib.js';
 
 let dir: string;
@@ -16,17 +19,17 @@ let client: pg.Client;
 beforeEach(async () => {
   dir = await mkdtemp(path.join(tmpdir(), 'opdesk-migrate-'));
   schema = `migrate_test_${process.pid}_${Date.now()}`;
-  const admin = new pg.Client({ connectionString: appDatabaseUrl });
+  const admin = new pg.Client({ connectionString: ownerUrl });
   await admin.connect();
   await admin.query(`create schema ${schema}`); // name is built from numbers only, not user input
   await admin.end();
-  client = new pg.Client({ connectionString: appDatabaseUrl, options: `-c search_path=${schema}` });
+  client = new pg.Client({ connectionString: ownerUrl, options: `-c search_path=${schema}` });
   await client.connect();
 });
 
 afterEach(async () => {
   await client.end();
-  const admin = new pg.Client({ connectionString: appDatabaseUrl });
+  const admin = new pg.Client({ connectionString: ownerUrl });
   await admin.connect();
   await admin.query(`drop schema if exists ${schema} cascade`);
   await admin.end();

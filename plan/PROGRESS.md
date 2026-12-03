@@ -1,8 +1,8 @@
 # Progress
 
-**Last updated:** 2026-12-04 (T1.12 done, Phase 1 complete)
+**Last updated:** 2026-12-04 (T2.1 done)
 **Current phase:** 2 Backend API (Phase 1 Database complete)
-**Next:** T2.1, backend foundation: tx helpers, SQL loader, errors, middleware (Phase 2, Day 4). Day-by-day plan: plan/PLAN.md "Deadline schedule" (D-008).
+**Next:** T2.2, auth: clinic signup, login, logout, me (Day 4). Day-by-day plan: plan/PLAN.md "Deadline schedule" (D-008).
 
 ## Done
 - Scaffold: CLAUDE.md, .claude (agents, commands, skills, hooks), plan, prompts (52 tasks), contracts v1 draft, docs (data model, API notes, coverage map), design tokens.
@@ -24,6 +24,7 @@
 - **T1.11** Migration 007 (`007_indexes.sql`): GIN trigram `patients_full_name_trgm_idx`, `payments_clinic_paid_at_idx (clinic_id, paid_at)` (redundant `payments_clinic_idx` dropped), partial `invoices_open_issued_idx (clinic_id, issued_at) where status in ('issued','partially_paid')`, and `search_patients_by_name()` (SECURITY DEFINER, own clinic filter; D-009) because under RLS the non-leakproof ILIKE can never use the trigram index (Seq Scan even with enable_seqscan=off). Applied to dev `opdesk`. `docs/RESULTS.md` has 4 before/after pairs measured as opdesk_app (3 runs each): Q1 Seq Scan 268 buffers → Bitmap Index Scan 62 buffers, 1.4 ms; Q2 day list (index from 002, before measured in a rolled-back drop) Bitmap on clinic only 395 → Index Scan `appointments_token_uniq` 74; Q3 Index Scan + Filter (14,191 removed) 215 → Bitmap Index Scan 26; Q4 Parallel Bitmap + Sort 173–249 ms / 496 → Index Scan on the partial index, no Sort, 1.4–4.6 ms / 250. Demo queries `backend/db/demos/03_explain.sql`; `psql.ps1 -App` switch connects as opdesk_app. `tests/db/indexes.test.ts` 7 tests; backend 85/85, typecheck + lint ok (backend and frontend).
 
 - **T1.12** DBMS coverage map v1: every row of `docs/DBMS-COVERAGE.md` has full paths + object names; added rows for multivalued attribute (`patient_allergies`) and data types (enums, `timerange`, numeric money); joins row now cites the views that already do them; every Planned item names its task. Proof: `grep -c TBD` → 0; a grep script over all 116 backticked references found 110, the other 6 are expected (3 files marked *(to be created)* for T2.4/T2.10/T8.3, the `/checkpoint` command, the `/health` route in `backend/app/app.ts`, and the catalog column `pg_class.relforcerowsecurity`); 26 tables have FORCE RLS (queried). check.ps1 CHECK PASSED.
+- **T2.1** Backend foundation: `app/db/tx.ts` (`withTx`, `withTenant` with `set_config(…, true)`, rejects non-integer ids, destroys a client whose rollback failed), `app/db/sql.ts` (cached loader for `db/queries/<name>.sql`, refuses `..`/absolute/upper-case names), `app/lib/errors.ts` (`AppError`, `fromPgError`/`toAppError`: P0001 `code: message` business rules, 23505, 23P01 by constraint, 23503 insert vs still-referenced, 23514/23502/22xxx, 42501 RLS → 404 vs grant → 500, 40001/40P01/55P03), middleware `requestId` (keeps a client UUID only), `validate()` + `validated()` (zod → `req.valid`, `fields` map), `errorHandler`/`notFoundHandler` (400 bad JSON, 413 too large, no Postgres text in responses or logs). Contract error table extended first. API pool in tests now logs in as opdesk_app (migrate.test.ts switched to the owner URL explicitly). Tests: `tests/unit/errors.test.ts` (36), `tests/db/tx.test.ts` (16: isolation A/B, cross-clinic id, no context → 0 rows, same pid with the setting gone after commit, rollback, and 10 real DB errors through the mapper), `tests/api/middleware.test.ts` (15). Backend 152/152; check.ps1 CHECK PASSED; dev server: `/health` 200 with X-Request-Id, client UUID echoed on a 404, bad JSON → 400 invalid.
 ## In progress
 _(nothing)_
 
@@ -36,12 +37,11 @@ _(nothing)_
 - `.gitignore` previously ignored `secrets/.env.example` (the `.env.*` rule); fixed with a `!secrets/.env.example` line after it. The template is untracked until the next commit.
 - Postgres `postgres` superuser password was briefly set to a placeholder during install; user changed it (they reported done).
 - Docker not installed: not needed, native PostgreSQL is used.
-- Tests connect to `opdesk_test` as `opdesk_owner` (that is what `DATABASE_URL_TEST` holds). Fine for `/health`, but the table owner skips RLS unless `FORCE ROW LEVEL SECURITY` is set, so the RLS tests in T1.4/T2.1 must run as `opdesk_app` against the test DB or they prove nothing.
+- `DATABASE_URL_TEST` logs in as `opdesk_owner`; only migration/fixture code uses it. Since T2.1 the API pool under `NODE_ENV=test` logs in as `opdesk_app` on the `opdesk_test` database (env.ts `appDatabaseUrl`), so API tests run under RLS.
 - npm 11 warns that esbuild's postinstall was not run (allow-scripts). tsx works anyway; if it ever fails with an esbuild error, run `npm approve-scripts esbuild` in backend/.
 - T0.4: the whole-page Night shift toggle was not clicked by Claude (headless screenshots can't click); the dark tokens were checked through the always-dark right panel. The user should click "Night shift" once on http://localhost:3000.
 - The frontend's ThemeToggle does not remember the choice yet (T3.3 adds that).
 - The frontend uses TypeScript 5.9.3 (create-next-app default), the backend 6.0.3.
-- The error handler in `app/app.ts` is minimal (404, bad JSON, 500). T2.1 replaces it with AppError + SQLSTATE mapping.
 
 ## Environment
 - OS: Windows 11 Home (10.0.26300) - Node: v24.19.0 - npm: 11.17.0 - Git: 2.56.0.windows.4 - Claude Code: 2.1.280

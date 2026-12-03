@@ -61,7 +61,7 @@
 
 ## Phase 2: Backend API (Days 7–12)
 
-- [ ] **T2.1** Backend foundation: tx helpers, SQL loader, errors, middleware  ·  needs: T1.4  ·  prompt: `prompts/T2.1.md`
+- [x] **T2.1** Backend foundation: tx helpers, SQL loader, errors, middleware  ·  needs: T1.4  ·  prompt: `prompts/T2.1.md`
   - ✔ Unit tests for the error mapper (each SQLSTATE → code/status).
   - ✔ A test proving `withTenant` hides other clinics' rows.
 - [ ] **T2.2** Auth: clinic signup, login, logout, me  ·  needs: T2.1  ·  prompt: `prompts/T2.2.md`

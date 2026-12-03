@@ -49,6 +49,16 @@ if (data.NODE_ENV === 'test' && !data.DATABASE_URL_TEST) {
 export const env = data;
 export type Env = typeof env;
 
-/** The connection string the API uses: the test database under `NODE_ENV=test`, otherwise DATABASE_URL. */
+/**
+ * The connection string the API uses: DATABASE_URL (role opdesk_app). Under `NODE_ENV=test` it keeps the
+ * opdesk_app login but points at the database named in DATABASE_URL_TEST, so API tests run with the same
+ * role, grants and Row-Level Security as production. (DATABASE_URL_TEST itself logs in as the owner, which
+ * can read every clinic; using it here would make tenant-isolation tests pass for the wrong reason.)
+ */
+function onTestDatabase(loginUrl: string, testUrl: string): string {
+  const url = new URL(loginUrl);
+  url.pathname = new URL(testUrl).pathname;
+  return url.toString();
+}
 export const appDatabaseUrl: string =
-  data.NODE_ENV === 'test' ? (data.DATABASE_URL_TEST as string) : data.DATABASE_URL;
+  data.NODE_ENV === 'test' ? onTestDatabase(data.DATABASE_URL, data.DATABASE_URL_TEST as string) : data.DATABASE_URL;

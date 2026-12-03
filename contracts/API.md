@@ -12,13 +12,23 @@
 
 | HTTP | code | When |
 |---|---|---|
-| 400 | `invalid` | zod validation / check constraint failed (`fields` filled) |
+| 400 | `invalid` | zod validation (`fields` filled), check / not-null constraint, malformed value or JSON |
+| 400 | `slot_in_past` / `slot_misaligned` / `outside_schedule` | booking input the clinic cannot accept (from `book_appointment`) |
 | 401 | `unauthenticated` | no or invalid session |
 | 403 | `forbidden` | role not allowed |
-| 404 | `not_found` | missing **or belongs to another clinic** (never reveal which) |
-| 409 | `conflict` / `slot_taken` / `invalid_transition` / `overpayment` | unique, exclusion, state machine, or payment trigger |
+| 404 | `not_found` | missing **or belongs to another clinic** (never reveal which); also a referenced id that is not in this clinic |
+| 409 | `conflict` | unique violation, a row still referenced by others, lock / serialization conflict (retry) |
+| 409 | `slot_taken` | the doctor already has a live appointment overlapping that slot (exclusion constraint) |
+| 409 | `invalid_transition` | status change not allowed by the state machine |
+| 409 | `overpayment` / `invoice_not_payable` / `invoice_locked` / `invoice_exists` | billing rules (payment and invoice triggers / functions) |
+| 409 | `doctor_on_leave` / `already_discharged` / `slug_taken` | other business rules raised by the database |
 | 429 | `rate_limited` | login / AI limits |
 | 500 | `internal` | anything else (no details leaked) |
+
+How database errors become API errors (backend `app/lib/errors.ts`, implemented T2.1):
+- Business rules are raised in SQL as `raise exception '<code>: <message>'` (SQLSTATE `P0001`); `<code>` becomes `error.code` and `<message>` the message.
+- SQLSTATE `23505` → 409 `conflict` · `23P01` → 409 `slot_taken` (on `appointments_no_overlap_excl`; other exclusion constraints → `conflict`) · `23503` → 404 `not_found` (insert/update) or 409 `conflict` (delete of a referenced row) · `23514`, `23502`, `22P02`, `22003`, `22007`, `22008` → 400 `invalid` · `42501` from a row-level security policy → 404 `not_found` · `40001`, `40P01`, `55P03` → 409 `conflict` · anything else → 500 `internal`.
+- Every response carries an `X-Request-Id` header (a client-sent UUID is kept, anything else is replaced); quote it when reporting a problem.
 
 Roles: `owner`, `admin`, `receptionist`, `doctor`, `patient`. "staff" = owner, admin, receptionist, doctor.
 

@@ -3,10 +3,8 @@ import bcrypt from 'bcryptjs';
 import { sql } from '../db/sql.js';
 import { withTenant, withTx } from '../db/tx.js';
 import { unauthenticated } from '../middleware/auth.js';
+import { BCRYPT_COST, hashPassword } from '../lib/passwords.js';
 import type { SessionClaims, UserRole } from '../lib/session.js';
-
-/** bcrypt work factor: 2^12 rounds, about a quarter of a second per hash with bcryptjs. */
-const BCRYPT_COST = 12;
 
 /**
  * A real bcrypt hash of a random string, compared against when the user does not exist, so that "no such
@@ -50,7 +48,7 @@ export async function getMe(claims: Pick<SessionClaims, 'userId' | 'clinicId'>):
 }
 
 export async function signupClinic(input: SignupInput): Promise<AuthResult> {
-  const hash = await bcrypt.hash(input.owner.password, BCRYPT_COST);
+  const hash = await hashPassword(input.owner.password);
   const ids = await withTx(async (c) => {
     const { rows } = await c.query<{ clinic_id: string; user_id: string }>(sql('auth/signup_clinic'), [
       input.clinic.name,

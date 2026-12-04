@@ -1,0 +1,21 @@
+{
+  "request": "GET /api/v1/doctors/12/slots?date=2026-12-05 (receptionist session)",
+  "response": {
+    "status": 200,
+    "body": {
+      "doctorId": "12",
+      "date": "2026-12-05",
+      "onLeave": false,
+      "slotMinutes": 10,
+      "slots": [
+        { "start": "2026-12-05T04:30:00.000Z", "end": "2026-12-05T04:40:00.000Z", "available": true },
+        { "start": "2026-12-05T05:50:00.000Z", "end": "2026-12-05T06:00:00.000Z", "available": false }
+      ]
+    }
+  },
+  "notes": "Times are UTC ISO strings; 04:30Z is 10:00 IST. A leave day returns { onLeave: true, slots: [] }.",
+  "errors": [
+    { "status": 400, "body": { "error": { "code": "invalid", "message": "Check the highlighted fields.", "fields": { "date": "Use the format YYYY-MM-DD" } } } },
+    { "status": 404, "body": { "error": { "code": "not_found", "message": "Doctor not found." } } }
+  ]
+}

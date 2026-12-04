@@ -11,6 +11,8 @@ export const USER_ROLES = ['owner', 'admin', 'receptionist', 'doctor', 'patient'
 export type UserRole = (typeof USER_ROLES)[number];
 /** Everyone who works at the clinic (contracts/API.md: "staff"). */
 export const STAFF_ROLES = ['owner', 'admin', 'receptionist', 'doctor'] as const satisfies readonly UserRole[];
+/** Who may change clinic setup (staff accounts, departments, doctors, schedules, leaves). */
+export const ADMIN_ROLES = ['owner', 'admin'] as const satisfies readonly UserRole[];
 
 export interface SessionClaims {
   userId: string;

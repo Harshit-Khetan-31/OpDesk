@@ -54,17 +54,35 @@ Rules:
 - Rate limits (`429 rate_limited`, `Retry-After` header): login 5 failed attempts per minute per IP + email, and 30 failed attempts per minute per IP across all emails; successful logins do not count. Signup 10 per hour per IP.
 - Missing, expired, tampered or unknown-user session → `401 unauthenticated`. A signed-in role not allowed on a route → `403 forbidden`.
 
-## Staff and setup (`owner`, `admin`)
-| Method | Path | Notes | Status |
-|---|---|---|---|
-| GET/POST | `/staff` | list / invite user `{ fullName, email, role, phone? , password }` | planned |
-| PATCH | `/staff/:id` | `{ role?, isActive? }` | planned |
-| GET/POST | `/departments` | `{ name, description? }` | planned |
-| GET/POST | `/doctors` | create = user + doctor row in one transaction `{ fullName, email, password, departmentId, medicalRegNo, qualification, consultationFee, slotMinutes, roomLabel? }` | planned |
-| GET/PATCH | `/doctors/:id` | | planned |
-| PUT | `/doctors/:id/schedule` | replace weekly schedule `{ blocks: [{ weekday, startTime: "09:30", endTime: "13:00" }] }` | planned |
-| GET/POST/DELETE | `/doctors/:id/leaves` | `{ leaveDate, reason? }` | planned |
-| GET | `/doctors/:id/slots?date=YYYY-MM-DD` | staff + patient → `{ date, slots: [{ start, end, available }] }` | planned |
+## Staff and setup
+| Method | Path | Roles | Body → Response | Status |
+|---|---|---|---|---|
+| GET | `/staff` | owner, admin | → `{ items: Staff[] }` (all users of the clinic except patients, newest first; not paginated) | implemented (T2.3) |
+| POST | `/staff` | owner, admin | `{ fullName, email, role, phone?, password }` → `201 Staff` · 409 email in use | implemented (T2.3) |
+| PATCH | `/staff/:id` | owner, admin | `{ role?, isActive? }` → `200 Staff` | implemented (T2.3) |
+| GET | `/departments` | staff | → `{ items: Department[] }` (by name) | implemented (T2.3) |
+| POST | `/departments` | owner, admin | `{ name, description? }` → `201 Department` · 409 name in use | implemented (T2.3) |
+| GET | `/doctors?departmentId=` | staff | → `{ items: Doctor[] }` (by name; active and inactive) | implemented (T2.3) |
+| POST | `/doctors` | owner, admin | `{ fullName, email, password, phone?, departmentId, medicalRegNo, qualification, consultationFee: "500.00", slotMinutes, roomLabel?, experienceYears? }` → `201 Doctor` (user + doctor row in one transaction) · 409 email or registration no. in use · 404 department | implemented (T2.3) |
+| GET | `/doctors/:id` | staff | → `Doctor` · 404 | implemented (T2.3) |
+| PATCH | `/doctors/:id` | owner, admin | any of `{ fullName, phone, departmentId, qualification, consultationFee, slotMinutes, roomLabel, experienceYears, isActive }` → `200 Doctor` | implemented (T2.3) |
+| PUT | `/doctors/:id/schedule` | owner, admin | `{ blocks: [{ weekday, startTime: "09:30", endTime: "13:00" }] }` replaces the weekly schedule → `200 { blocks }` · 409 overlapping blocks | implemented (T2.3) |
+| GET | `/doctors/:id/leaves` | staff | → `{ items: [{ id, leaveDate, reason }] }` (today onward, by date) | implemented (T2.3) |
+| POST | `/doctors/:id/leaves` | owner, admin | `{ leaveDate, reason? }` → `201 { id, leaveDate, reason }` · 409 already on leave that day | implemented (T2.3) |
+| DELETE | `/doctors/:id/leaves/:leaveId` | owner, admin | → `204` · 404 | implemented (T2.3) |
+| GET | `/doctors/:id/slots?date=YYYY-MM-DD` | staff, patient | → `{ doctorId, date, onLeave, slotMinutes, slots: [{ start, end, available }] }` | implemented (T2.3) |
+
+Shapes:
+- `Staff`: `{ id, fullName, email, phone, role, isActive, lastLoginAt, createdAt }` (`phone` and `lastLoginAt` may be null).
+- `Department`: `{ id, name, description, doctorCount }`.
+- `Doctor`: `{ id, fullName, email, phone, isActive, departmentId, departmentName, medicalRegNo, qualification, consultationFee, slotMinutes, roomLabel, experienceYears, schedule: [{ weekday, startTime, endTime }] }`. `id` is the doctor's user id (the id used in appointments).
+
+Rules:
+- `/staff` manages `admin` and `receptionist` accounts. Doctors are created through `/doctors`; there is one `owner` (from sign-up), and patients are not staff. Only the owner may create an admin or change an admin; nobody can change their own role or deactivate themselves; the owner account cannot be changed here. Breaking one of these → `403 forbidden`. A role outside `admin | receptionist` → `400`.
+- `password`: 8–72 characters. `email` lower-cased. `phone`: `^[6-9][0-9]{9}$`.
+- `slotMinutes`: one of 10, 15, 20, 30. `consultationFee`: a decimal string with up to 2 decimals, ≥ 0. `weekday`: 0 = Sunday … 6 = Saturday. Times `HH:MM` (24 h), `endTime` after `startTime`.
+- Slots are generated in the clinic's timezone from the schedule blocks for that weekday, stepping by `slotMinutes`; a slot is unavailable if it has started already or overlaps a live appointment (any status except `cancelled` and `no_show`). On a leave day `onLeave` is true and `slots` is empty. A date with no schedule gives `slots: []`.
+- Another clinic's doctor, department, staff member or leave → `404` on every route.
 
 ## Patients (staff; doctors read-only)
 | Method | Path | Notes | Status |

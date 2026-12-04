@@ -1,0 +1,28 @@
+{
+  "request": "GET /api/v1/patients/817/timeline?limit=4 (receptionist session)",
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        { "kind": "invoice", "id": "12128", "at": "2026-10-13T14:12:00.000Z", "title": "Invoice INV-2026-012145", "status": "paid",
+          "detail": { "invoiceNo": "INV-2026-012145", "total": "550.00", "paid": "550.00" } },
+        { "kind": "prescription", "id": "7657", "at": "2026-10-13T14:10:00.000Z", "title": "Prescription · Dr. Dulari Nayar", "status": null,
+          "detail": { "doctorName": "Dr. Dulari Nayar", "items": [{ "medicine": "Pregalin (Pregabalin 75 mg)", "dose": "1 cap", "frequency": "1-0-1", "durationDays": 30 }], "advice": null } },
+        { "kind": "appointment", "id": "9432", "at": "2026-10-13T13:45:00.000Z", "title": "Visit · Dr. Dulari Nayar", "status": "completed",
+          "detail": { "doctorName": "Dr. Dulari Nayar", "tokenNo": 6, "chiefComplaint": "Neck pain", "diagnosis": "M10.9 Gout, unspecified" } },
+        { "kind": "invoice", "id": "10661", "at": "2026-09-08T13:27:00.000Z", "title": "Invoice INV-2026-010676", "status": "paid",
+          "detail": { "invoiceNo": "INV-2026-010676", "total": "550.00", "paid": "550.00" } }
+      ],
+      "nextCursor": "eyJhIjoiMjAyNi0wOS0wOCAxODo1NzowMCswNTozMCIsImsiOiJpbnZvaWNlIiwiaSI6IjEwNjYxIn0"
+    }
+  },
+  "otherKinds": {
+    "lab_order": { "kind": "lab_order", "status": "resulted", "detail": { "tests": [{ "code": "CBC", "name": "Complete blood count", "result": "…", "unit": "…", "isAbnormal": false }] } },
+    "admission": { "kind": "admission", "status": "discharged", "detail": { "bedCode": "G-04", "wardName": "General Ward", "dischargedAt": "2026-10-02T11:00:00+05:30" } }
+  },
+  "notes": "Seeded data (fake). Newest first by `at`; ties broken by kind and id. otherKinds shows shape only (values illustrative). Timestamps inside detail are Postgres ISO text with offset.",
+  "errors": [
+    { "status": 404, "body": { "error": { "code": "not_found", "message": "Patient not found." } } },
+    { "status": 400, "body": { "error": { "code": "invalid", "message": "Check the highlighted fields.", "fields": { "cursor": "Not a valid cursor" } } } }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "request": "POST /api/v1/patients (receptionist session) { \"fullName\": \"Ananya Kulkarni\", \"gender\": \"female\", \"dateOfBirth\": \"1994-03-18\", \"phone\": \"9822012345\", \"city\": \"Pune\", \"bloodGroup\": \"O+\", \"allergies\": [{ \"allergen\": \"Penicillin\", \"severity\": \"severe\", \"notes\": \"Rash and swelling\" }, { \"allergen\": \"Dust\", \"severity\": \"mild\" }] }",
+  "response": {
+    "status": 201,
+    "body": {
+      "id": "6001",
+      "mrn": "OPD-002601",
+      "fullName": "Ananya Kulkarni",
+      "gender": "female",
+      "dateOfBirth": "1994-03-18",
+      "phone": "9822012345",
+      "email": null,
+      "addressLine": null,
+      "city": "Pune",
+      "pincode": null,
+      "bloodGroup": "O+",
+      "emergencyContactName": null,
+      "emergencyContactPhone": null,
+      "createdAt": "2026-12-04T09:33:10.200Z",
+      "allergies": [
+        { "allergen": "Dust", "severity": "mild", "notes": null },
+        { "allergen": "Penicillin", "severity": "severe", "notes": "Rash and swelling" }
+      ],
+      "summary": { "visits": 0, "lastVisit": null, "totalBilled": "0.00", "outstanding": "0.00" }
+    }
+  },
+  "alsoSee": {
+    "GET /api/v1/patients/817 summary of a patient with history": { "visits": 34, "lastVisit": "2026-10-13", "totalBilled": "38100.00", "outstanding": "1247.00" },
+    "GET /api/v1/patients?q=ananya%20kulkrni&limit=3": {
+      "items": [
+        { "id": "6001", "mrn": "OPD-002601", "fullName": "Ananya Kulkarni", "gender": "female", "dateOfBirth": "1994-03-18", "phone": "9822012345", "city": "Pune", "match": "similar" }
+      ],
+      "nextCursor": null
+    },
+    "GET /api/v1/patients?q=sharma&limit=2": {
+      "items": [
+        { "id": "2429", "mrn": "OPD-002429", "fullName": "Vijay Sharma", "gender": "male", "dateOfBirth": "1943-09-07", "phone": "7827064585", "city": "Pune", "match": "name" },
+        { "id": "1649", "mrn": "OPD-001649", "fullName": "Tarun Sharma", "gender": "male", "dateOfBirth": "2025-06-04", "phone": "9558735736", "city": "Pune", "match": "name" }
+      ],
+      "nextCursor": "eyJzIjoiMC41Mzg0NjE1NyIsImkiOiIxNjQ5In0"
+    }
+  },
+  "notes": "Seeded data (fake). Allergies are sorted by allergen. The MRN is assigned by the database. Send nextCursor back with the same q for the next page.",
+  "errors": [
+    { "status": 400, "body": { "error": { "code": "invalid", "message": "Check the highlighted fields.", "fields": { "phone": "Enter a 10-digit Indian mobile number" } } } },
+    { "status": 400, "body": { "error": { "code": "invalid", "message": "Check the highlighted fields.", "fields": { "cursor": "Not a valid cursor" } } } },
+    { "status": 403, "body": { "error": { "code": "forbidden", "message": "Your role cannot do this." } }, "when": "a doctor sends POST or PATCH" },
+    { "status": 404, "body": { "error": { "code": "not_found", "message": "Patient not found." } }, "when": "another clinic's patient" }
+  ]
+}

@@ -69,7 +69,7 @@
 - [x] **T2.3** Staff, departments, doctors, schedules, leaves, slots  ·  needs: T2.2  ·  prompt: `prompts/T2.3.md`
   - ✔ API tests for each route including cross-tenant 404.
   - ✔ `GET /doctors/:id/slots` marks booked slots unavailable (verified against seed data).
-- [ ] **T2.4** Patients: CRUD, search, timeline  ·  needs: T2.3  ·  prompt: `prompts/T2.4.md`
+- [x] **T2.4** Patients: CRUD, search, timeline  ·  needs: T2.3  ·  prompt: `prompts/T2.4.md`
   - ✔ API tests; a search for "ananya kulkrni" (typo) finds "Ananya Kulkarni".
 - [ ] **T2.5** Appointments and status transitions  ·  needs: T2.4  ·  prompt: `prompts/T2.5.md`
   - ✔ API tests incl. a 20-parallel-request race → 1×201 and 19×409.
@@ -163,4 +163,4 @@
 
 ## Proposed (needs user approval)
 
-_(empty; T3.0 was approved and moved into Phase 3)_
+- [ ] **P-1** Reject NUL bytes in API text input (found in T2.4, not yet reproduced): a `\u0000` inside any JSON string passes zod, and Postgres refuses it with SQLSTATE 22021, which `app/lib/errors.ts` does not map, so it is expected to give a 500 instead of a 400. Fix: map 22021 → 400 `invalid` (or a zod refinement in `lib/schemas.ts`), plus a test.

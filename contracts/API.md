@@ -85,13 +85,35 @@ Rules:
 - Another clinic's doctor, department, staff member or leave → `404` on every route.
 
 ## Patients (staff; doctors read-only)
-| Method | Path | Notes | Status |
-|---|---|---|---|
-| GET | `/patients?q=&limit=&cursor=` | fuzzy search on name (trigram), exact on MRN/phone | planned |
-| POST | `/patients` | `{ fullName, gender, dateOfBirth, phone, email?, addressLine?, city?, pincode?, bloodGroup?, allergies?: [{ allergen, severity }] }` → `201` with generated `mrn` | planned |
-| GET | `/patients/:id` | profile + allergies + summary `{ visits, lastVisit, totalBilled, outstanding }` | planned |
-| PATCH | `/patients/:id` | | planned |
-| GET | `/patients/:id/timeline` | visits, prescriptions, lab results, invoices (newest first) | planned |
+| Method | Path | Roles | Body → Response | Status |
+|---|---|---|---|---|
+| GET | `/patients?q=&limit=&cursor=` | staff | → `{ items: PatientListItem[], nextCursor }` (search rules below) | implemented (T2.4) |
+| POST | `/patients` | owner, admin, receptionist | `{ fullName, gender, dateOfBirth, phone, email?, addressLine?, city?, pincode?, bloodGroup?, emergencyContactName?, emergencyContactPhone?, allergies?: [{ allergen, severity, notes? }] }` → `201 Patient` with the generated `mrn` (patient + allergies in one transaction) | implemented (T2.4) |
+| GET | `/patients/:id` | staff | → `Patient` · 404 | implemented (T2.4) |
+| PATCH | `/patients/:id` | owner, admin, receptionist | any of the POST fields → `200 Patient`. Optional text fields may be `null` to clear them. `allergies`, when sent, **replaces** the whole list (`[]` clears it) | implemented (T2.4) |
+| GET | `/patients/:id/timeline?limit=&cursor=` | staff | → `{ items: TimelineEntry[], nextCursor }` newest first · 404 | implemented (T2.4) |
+
+Shapes (examples: `contracts/examples/patients.get.json`, `contracts/examples/patients.timeline.json`):
+- `PatientListItem`: `{ id, mrn, fullName, gender, dateOfBirth, phone, city, match }`. `match` says why the row was found: `"mrn" | "phone" | "name" | "similar"`, or `null` when `q` is empty.
+- `Patient`: `{ id, mrn, fullName, gender, dateOfBirth, phone, email, addressLine, city, pincode, bloodGroup, emergencyContactName, emergencyContactPhone, createdAt, allergies: [{ allergen, severity, notes }], summary: { visits, lastVisit, totalBilled, outstanding } }`. Optional fields are `null` when not set. `summary.visits` counts completed appointments, `lastVisit` is a date or `null`, and `totalBilled` / `outstanding` are money strings over issued, partially paid and paid invoices.
+- `TimelineEntry`: `{ kind, id, at, title, status, detail }`, with `kind` one of `appointment | prescription | lab_order | invoice | admission`. `id` is the id of that record (unique only within its kind). `at` is when it happened: the slot start, prescription time, result time (or order time), issue time (or creation time for a draft), or admission time.
+  - `appointment.detail`: `{ doctorName, tokenNo, chiefComplaint, diagnosis }` (`chiefComplaint` / `diagnosis` are `null` before the consultation; `diagnosis` is the primary ICD code and title)
+  - `prescription.detail`: `{ doctorName, items: [{ medicine, dose, frequency, durationDays }], advice }`
+  - `lab_order.detail`: `{ tests: [{ code, name, result, unit, isAbnormal }] }`
+  - `invoice.detail`: `{ invoiceNo, total, paid }` (money strings)
+  - `admission.detail`: `{ bedCode, wardName, dischargedAt }`
+
+Rules:
+- Search `q` (trimmed). The first matching rule decides:
+  1. An MRN like `OPD-000123` (any case) matches that MRN exactly.
+  2. A 10-digit mobile number (spaces, dashes and a leading `+91` / `91` are ignored) matches that phone exactly. Family members can share a number, so this may return several patients.
+  3. Otherwise, at least 2 characters are a **name** search: names containing the text (case-insensitive), best trigram similarity first (`match: "name"`).
+  4. If no name contains the text, names whose trigram similarity is at least 0.3 are returned instead (typo tolerance, `match: "similar"`). Example: `ananya kulkrni` finds "Ananya Kulkarni".
+  - An empty `q` lists the clinic's patients, newest first. A 1-character `q` returns no items.
+- `limit`: 1–50, default 25. `nextCursor` is opaque; send it back with the **same** `q` to get the next page (keyset pagination: no rows are skipped or repeated while new patients are added). A malformed cursor → `400 invalid`.
+- `fullName` 2–120 chars · `gender` `female | male | other | undisclosed` · `dateOfBirth` `YYYY-MM-DD`, from 1900-01-01 to today · `phone` and `emergencyContactPhone` `^[6-9][0-9]{9}$` · `email` lower-cased · `pincode` `^[1-9][0-9]{5}$` · `bloodGroup` `A+ A- B+ B- AB+ AB- O+ O-` · `addressLine` ≤ 200 chars, `city` and `emergencyContactName` ≤ 120 chars · `allergies` at most 20, `allergen` 1–80 chars and unique within the list (case-insensitive), `severity` `mild | moderate | severe`, `notes` ≤ 200 chars.
+- The MRN is assigned by the database (`OPD-000001`, `OPD-000002`, … per clinic, gap-free) and cannot be changed. Patients are never deleted.
+- Another clinic's patient → `404` on every route. A doctor session may read but not write (`403`). Patient sessions use the portal routes, not these (`403`).
 
 ## Appointments and queue
 | Method | Path | Roles | Notes | Status |
@@ -175,3 +197,4 @@ Any unknown path → `404 { error: { code: "not_found", message } }`; malformed 
 ## Changelog
 - v1 draft: initial contract (scaffold).
 - T0.3: `/health` 503 shape and `X-Request-Id` header added.
+- T2.4: Patients section filled in (shapes, search order MRN → phone → name → similar, keyset cursor, timeline kinds); `emergencyContact*` and allergy `notes` fields added.

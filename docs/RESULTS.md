@@ -214,6 +214,14 @@ worker, 1.4-4.6 ms. Its `WHERE` copies the view's `status in ('issued', 'partial
 partial index is only used when the planner can prove the query's condition implies the index's. It is
 also small, and paid invoices (the large majority) never enter it.
 
+### Q5. Patient search API (T2.4): typo fallback, phone lookup, profile summary
+Measured 2026-12-04 on the seeded dev DB (clinic 1, 2,600 patients; 6,000 in all), `explain (analyze, costs off, timing off)`.
+
+- **Typo fallback** `full_name % 'ananya kulkrni'` (stage d of `search_patients()`, 008). Inside the SECURITY DEFINER function (runs as `opdesk_owner`): `Bitmap Index Scan on patients_full_name_trgm_idx`, Index Cond `full_name % 'ananya kulkrni'`, 9 candidates, 8 removed by recheck, 1 row. The same query as `opdesk_app` (RLS): `Seq Scan`, "Rows Removed by Filter: 6000". Same lesson as Q1 (D-009). `search_patients('ananya kulkrni')` as opdesk_app: 16 ms on the first call of the session, 3.7 ms warm; `search_patients('sharma')` (substring stage, 19 rows) 3.7 ms.
+- **Exact phone** as `opdesk_app`: `Index Scan using patients_clinic_phone_idx`, Index Cond `(clinic_id = app.clinic_id) AND (phone = '…')`, 0.09 ms. Text equality is leakproof, so this one works under RLS without a definer function.
+- **Profile summary** (`GET /patients/817`, 34 visits, 35 invoices). Reading `v_patient_visit_summary` with `patient_id = 817`: the view's payments derived table is grouped before the join, so the filter is not pushed into it: `HashAggregate` over a `Bitmap Heap Scan on payments` (15,357 rows), 26.1 ms. `backend/db/queries/patients/get.sql` with LATERAL correlated aggregates: `Index Scan using appointments_patient_idx` (36 rows), `invoices_patient_idx` (35), `payments_invoice_idx` per invoice, **1.2 ms**. Same numbers as the view (34 visits, 38,100.00 billed, 1,247.00 outstanding).
+- **Timeline** (`backend/db/queries/patients/timeline.sql`, UNION ALL of 5 branches, 114 entries for patient 817, top 26): every branch starts from `appointments_patient_idx` / `invoices_patient_idx`, top-N heapsort, 7.6 ms.
+
 ## Concurrency
 _(T1.8 / T6.2: N parallel bookings → successes/rejections)_
 

@@ -64,7 +64,7 @@
 - [x] **T2.1** Backend foundation: tx helpers, SQL loader, errors, middleware  ·  needs: T1.4  ·  prompt: `prompts/T2.1.md`
   - ✔ Unit tests for the error mapper (each SQLSTATE → code/status).
   - ✔ A test proving `withTenant` hides other clinics' rows.
-- [ ] **T2.2** Auth: clinic signup, login, logout, me  ·  needs: T2.1  ·  prompt: `prompts/T2.2.md`
+- [x] **T2.2** Auth: clinic signup, login, logout, me  ·  needs: T2.1  ·  prompt: `prompts/T2.2.md`
   - ✔ API tests: signup → me works; wrong password 401; 6th rapid attempt 429; a patient token on a staff route 403.
 - [ ] **T2.3** Staff, departments, doctors, schedules, leaves, slots  ·  needs: T2.2  ·  prompt: `prompts/T2.3.md`
   - ✔ API tests for each route including cross-tenant 404.

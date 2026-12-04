@@ -37,10 +37,22 @@ Roles: `owner`, `admin`, `receptionist`, `doctor`, `patient`. "staff" = owner, a
 ## Auth
 | Method | Path | Roles | Body → Response | Status |
 |---|---|---|---|---|
-| POST | `/auth/signup-clinic` | public | `{ clinic: { name, slug, city, state, phone }, owner: { fullName, email, password } }` → `201 { user, clinic }` + cookie | planned |
-| POST | `/auth/login` | public | `{ clinicSlug, email, password }` → `200 { user, clinic }` + cookie · 401 · 429 | planned |
-| POST | `/auth/logout` | any | → `204`, clears cookie | planned |
-| GET | `/auth/me` | any | → `{ user: { id, fullName, email, role }, clinic: { id, name, slug, timezone } }` | planned |
+| POST | `/auth/signup-clinic` | public | `{ clinic: { name, slug, city, state, phone? }, owner: { fullName, email, password } }` → `201 { user, clinic }` + cookie · 400 · 409 `slug_taken` · 429 | implemented (T2.2) |
+| POST | `/auth/login` | public | `{ clinicSlug, email, password }` → `200 { user, clinic }` + cookie · 400 · 401 · 429 | implemented (T2.2) |
+| POST | `/auth/logout` | any (no session needed) | → `204`, clears cookie | implemented (T2.2) |
+| GET | `/auth/me` | any signed-in role | → `200 { user, clinic }` · 401 | implemented (T2.2) |
+
+Shapes (example: `contracts/examples/auth.me.json`):
+- `user`: `{ id, fullName, email, role }`, role one of `owner | admin | receptionist | doctor | patient`.
+- `clinic`: `{ id, name, slug, timezone }`.
+
+Rules:
+- `clinic.slug`: 3–40 chars `a-z 0-9 -` (it is the clinic's login address). `clinic.name` and `owner.fullName`: 2–120 chars. `clinic.phone` (optional): 10-digit Indian mobile `^[6-9][0-9]{9}$`. `city`, `state`: 2–80 chars.
+- `email` is case-insensitive (stored lower-case). `password`: 8–72 characters (bcrypt's limit).
+- Cookie `opdesk_session`: httpOnly, `SameSite=Lax`, `Secure` in production, `Path=/`, 7 days. It holds a signed JWT `{ sub: userId, clinicId, role }` (HS256). Every authenticated request re-reads the user's role and `is_active` from the database, so a deactivated user or changed role takes effect at once.
+- Wrong slug, wrong email, wrong password and a deactivated account all answer the same `401 unauthenticated` "Wrong clinic, email or password." (no hint which part was wrong).
+- Rate limits (`429 rate_limited`, `Retry-After` header): login 5 failed attempts per minute per IP + email, and 30 failed attempts per minute per IP across all emails; successful logins do not count. Signup 10 per hour per IP.
+- Missing, expired, tampered or unknown-user session → `401 unauthenticated`. A signed-in role not allowed on a route → `403 forbidden`.
 
 ## Staff and setup (`owner`, `admin`)
 | Method | Path | Notes | Status |

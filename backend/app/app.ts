@@ -10,6 +10,7 @@ import { logger } from './lib/logger.js';
 import { API_VERSION } from './lib/version.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestId } from './middleware/requestId.js';
+import { authRouter } from './routes/auth.routes.js';
 
 export function createApp() {
   const app = express();
@@ -40,7 +41,8 @@ export function createApp() {
     res.status(dbUp ? 200 : 503).json({ ok: dbUp, db: dbUp ? 'up' : 'down', version: API_VERSION });
   });
 
-  // /api/v1 routers are mounted here from T2.2 onward.
+  // /api/v1 routers (contracts/API.md).
+  app.use('/api/v1/auth', authRouter());
 
   // Unknown route → 404, then every error → { error: { code, message, fields? } } (contracts/API.md "Errors").
   app.use(notFoundHandler);

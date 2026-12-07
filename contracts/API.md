@@ -20,6 +20,7 @@
 | 409 | `conflict` | unique violation, a row still referenced by others, lock / serialization conflict (retry) |
 | 409 | `slot_taken` | the doctor already has a live appointment overlapping that slot (exclusion constraint) |
 | 409 | `invalid_transition` | status change not allowed by the state machine |
+| 409 | `already_serving` / `queue_empty` | call-next while the doctor has a patient in consultation / with nobody checked in |
 | 409 | `overpayment` / `invoice_not_payable` / `invoice_locked` / `invoice_exists` | billing rules (payment and invoice triggers / functions) |
 | 409 | `doctor_on_leave` / `already_discharged` / `slug_taken` | other business rules raised by the database |
 | 429 | `rate_limited` | login / AI limits |
@@ -121,9 +122,9 @@ Rules:
 | GET | `/appointments?date=&doctorId=&status=` | staff | day list → `{ items: Appointment[] }` ordered by doctor name, then token (not paginated: one day). `date` defaults to today in the clinic's timezone; `status` may repeat or be comma-separated (`status=booked,checked_in`) | implemented (T2.5) |
 | POST | `/appointments` | staff, patient | `{ patientId, doctorId, slotStart, source, reason? }` → `201 Appointment` · 400 `slot_in_past` / `slot_misaligned` / `outside_schedule` · 404 doctor or patient · 409 `slot_taken` / `doctor_on_leave` | implemented (T2.5) |
 | POST | `/appointments/:id/status` | owner, admin, receptionist, doctor | `{ status }` → `200 Appointment`; legal transitions only, else 409 `invalid_transition` | implemented (T2.5) |
-| GET | `/queue/today?doctorId=` | staff | `{ doctors: [{ doctorId, name, room, nowServing: Token|null, waiting: Token[], avgWaitMinutes }] }` | planned |
-| POST | `/queue/:doctorId/call-next` | receptionist, doctor | sets the next checked-in → `in_consultation` | planned |
-| GET | `/queue/stream` | staff | **SSE**: `event: queue` `data: { appointmentId, doctorId, status, tokenNo }` | planned |
+| GET | `/queue/today?doctorId=` | staff | → `{ doctors: QueueDoctor[] }`: every active doctor of the clinic (or just `doctorId`), by name, for today in the clinic's timezone | implemented (T2.6) |
+| POST | `/queue/:doctorId/call-next` | owner, admin, receptionist, doctor | no body → `200 Appointment` (the next checked-in patient, now `in_consultation`) · 404 doctor · 409 `already_serving` · 409 `queue_empty` | implemented (T2.6) |
+| GET | `/queue/stream` | staff | **SSE** (`text/event-stream`): `event: queue`, `data: QueueEvent` | implemented (T2.6) |
 
 `Appointment = { id, patient: { id, fullName, mrn }, doctor: { id, fullName, room }, slotStart, slotEnd, visitDate, tokenNo, status, source, reason, checkedInAt, calledAt, completedAt, cancelledAt }` (example: `contracts/examples/appointments.create.json`). `room` and `reason` may be null; the `…At` times are null until that step happens.
 
@@ -134,6 +135,16 @@ Rules (appointments):
 - **Patient sessions** book only for themselves: `patientId` may be left out (the patient linked to the login is used); any other id → `403 forbidden`. A patient login with no linked patient record → `403`. `source` is always recorded as `online`, whatever is sent.
 - Status state machine (`set_appointment_status`): `booked → checked_in | cancelled | no_show` · `checked_in → in_consultation | cancelled | no_show` · `in_consultation → completed`. `completed`, `cancelled`, `no_show` are final. Each step stamps its time (`checkedInAt`, `calledAt`, `completedAt`, `cancelledAt`).
 - A **doctor** session may change the status only of its own appointments; another doctor's appointment → `404`. Another clinic's appointment → `404` for everyone.
+
+Queue shapes (example: `contracts/examples/queue.today.json`):
+- `QueueDoctor`: `{ doctorId, name, room, nowServing: { appointmentId, tokenNo, patientName, since } | null, waiting: [{ appointmentId, tokenNo, patientName, checkedInAt }], bookedCount, completedCount, avgWaitMinutes }`. `waiting` is the checked-in patients in token order. `bookedCount` is today's visits not arrived yet, `completedCount` today's finished visits. `avgWaitMinutes` is the average of (called in − checked in) over today's visits that were called, rounded to whole minutes, or `null` before the first call.
+- `QueueEvent`: `{ appointmentId, doctorId, status, tokenNo, visitDate }`, sent whenever an appointment of the clinic is created or changes status (a booking sends `booked`). It carries ids and the new status only; fetch `/queue/today` or `/appointments` for the details.
+
+Queue rules:
+- Call-next serves one doctor at a time: while that doctor has a patient `in_consultation`, call-next answers `409 already_serving` (complete that visit first). With nobody checked in it answers `409 queue_empty`. Only today's visits (clinic timezone) are considered, in token order.
+- Two desks pressing call-next together: the doctor's row is locked, so exactly one call succeeds and the others get `409 already_serving`. Inside the lock the next patient is picked with `FOR UPDATE SKIP LOCKED`, so a visit being cancelled at that moment is skipped instead of blocking the desk.
+- A **doctor** session may call next only for its own queue (another doctor's id → `404`).
+- The stream authenticates with the session cookie (`new EventSource(url, { withCredentials: true })`) and carries the session's clinic only. The server sends `: connected` as soon as the clinic's channel is being listened to (act after you see it, or you can miss an event), then a comment line (`: ping`) every 25 seconds so proxies keep the connection open and `retry: 3000` so the browser reconnects after 3 seconds. Each user may hold at most 10 open streams (the 11th → `429 rate_limited`). The stream sends events from the moment it is connected. If the server loses its database connection it reconnects and sends `event: resync` (data `{}`): reload `/queue/today` when you get it, and also after your own browser reconnects.
 
 ## Consultations, prescriptions, lab
 | Method | Path | Roles | Notes | Status |
@@ -207,3 +218,4 @@ Any unknown path → `404 { error: { code: "not_found", message } }`; malformed 
 - T0.3: `/health` 503 shape and `X-Request-Id` header added.
 - T2.4: Patients section filled in (shapes, search order MRN → phone → name → similar, keyset cursor, timeline kinds); `emergencyContact*` and allergy `notes` fields added.
 - T2.5: Appointments: roles, rules, error list and `cancelledAt` added; patient self-booking rules; doctors change status only on their own appointments; `status` filter accepts several values.
+- T2.6: Queue: `/queue/today` shape, call-next rules and errors, SSE stream shape, heartbeat and connection cap.

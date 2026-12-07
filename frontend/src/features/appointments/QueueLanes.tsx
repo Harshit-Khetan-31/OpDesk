@@ -3,14 +3,14 @@ import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from "motion/r
 import Link from "next/link";
 import { Ticket } from "@/components/brand/Ticket";
 import { StatusBadge } from "@/components/ui/Badge";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 import { tBase } from "@/components/motion/presets";
 import type { Appointment } from "@/lib/api/types";
 import { formatTime } from "@/lib/format";
 import { RowActions } from "./RowActions";
-import { useDay } from "./hooks";
+import { useCallNext, useDay } from "./hooks";
 
 interface Lane { doctorId: string; name: string; room: string | null; items: Appointment[] }
 
@@ -26,6 +26,7 @@ function lanes(items: Appointment[]): Lane[] {
 
 function LaneCard({ lane }: { lane: Lane }) {
   const reduce = useReducedMotion();
+  const callNext = useCallNext();
   const serving = lane.items.find((a) => a.status === "in_consultation");
   const waiting = lane.items.filter((a) => a.status === "checked_in").sort((a, b) => a.tokenNo - b.tokenNo);
   const upcoming = lane.items.filter((a) => a.status === "booked");
@@ -56,9 +57,16 @@ function LaneCard({ lane }: { lane: Lane }) {
             </div>
           </>
         ) : (
-          <p className="rounded-sm bg-sunk px-3 py-2 text-body text-ink-2">
-            Nobody in consultation.{waiting[0] ? ` Next: token ${waiting[0].tokenNo}.` : ""}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="rounded-sm bg-sunk px-3 py-2 text-body text-ink-2">
+              Nobody in consultation.{waiting[0] ? ` Next: token ${waiting[0].tokenNo}.` : ""}
+            </p>
+            {waiting[0] && (
+              <Button size="sm" loading={callNext.isPending} onClick={() => callNext.mutate(lane.doctorId)}>
+                Call next
+              </Button>
+            )}
+          </div>
         )}
       </div>
 

@@ -63,3 +63,12 @@ export interface Appointment {
   status: AppointmentStatus; source: BookingSource; reason: string | null;
   checkedInAt: string | null; calledAt: string | null; completedAt: string | null; cancelledAt: string | null;
 }
+
+// ---- Queue
+export interface QueueDoctor {
+  doctorId: string; name: string; room: string | null;
+  nowServing: { appointmentId: string; tokenNo: number; patientName: string; since: string } | null;
+  waiting: { appointmentId: string; tokenNo: number; patientName: string; checkedInAt: string }[];
+  bookedCount: number; completedCount: number; avgWaitMinutes: number | null;
+}
+export interface QueueEvent { appointmentId: string; doctorId: string; status: AppointmentStatus; tokenNo: number; visitDate: string }

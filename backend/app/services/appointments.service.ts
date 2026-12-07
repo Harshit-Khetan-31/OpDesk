@@ -72,7 +72,7 @@ const toAppointment = (r: Row): Appointment => ({
   cancelledAt: r.cancelled_at,
 });
 
-async function fetchOne(c: pg.PoolClient, id: string): Promise<Appointment> {
+export async function fetchOne(c: pg.PoolClient, id: string): Promise<Appointment> {
   const row = (await c.query<Row>(sql('appointments/list'), [null, null, null, id])).rows[0];
   if (!row) throw notFound('Appointment');
   return toAppointment(row);

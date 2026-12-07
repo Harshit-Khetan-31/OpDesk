@@ -1,18 +1,91 @@
 {
-  "request": { "method": "GET", "path": "/api/v1/queue/today" },
-  "response_200": {
-    "doctors": [
-      {
-        "doctorId": "12",
-        "name": "Dr. Kavya Mehta",
-        "room": "Room 2",
-        "nowServing": { "appointmentId": "8807", "tokenNo": 13, "patientName": "Rohit Nair", "since": "2026-12-02T10:41:00+05:30" },
-        "waiting": [
-          { "appointmentId": "8812", "tokenNo": 14, "patientName": "Ananya Kulkarni", "checkedInAt": "2026-12-02T10:22:00+05:30" },
-          { "appointmentId": "8815", "tokenNo": 15, "patientName": "Imran Shaikh", "checkedInAt": "2026-12-02T10:35:00+05:30" }
-        ],
-        "avgWaitMinutes": 18
+  "request": "GET /api/v1/queue/today (receptionist session)",
+  "response": {
+    "status": 200,
+    "body": {
+      "doctors": [
+        {
+          "doctorId": "12",
+          "name": "Dr. Dhanpati Bandopadhyay",
+          "room": "Room 8",
+          "nowServing": {
+            "appointmentId": "43436",
+            "tokenNo": 1,
+            "patientName": "Ananya Kulkarni",
+            "since": "2026-12-07T05:12:08.114Z"
+          },
+          "waiting": [
+            {
+              "appointmentId": "43437",
+              "tokenNo": 2,
+              "patientName": "Meera Iyer",
+              "checkedInAt": "2026-12-07T05:02:41.720Z"
+            },
+            {
+              "appointmentId": "43439",
+              "tokenNo": 4,
+              "patientName": "Sanjay Patil",
+              "checkedInAt": "2026-12-07T05:09:15.003Z"
+            }
+          ],
+          "bookedCount": 3,
+          "completedCount": 0,
+          "avgWaitMinutes": 10
+        },
+        {
+          "doctorId": "13",
+          "name": "Dr. Acaryatanaya Achari",
+          "room": "Room 7",
+          "nowServing": null,
+          "waiting": [],
+          "bookedCount": 4,
+          "completedCount": 0,
+          "avgWaitMinutes": null
+        }
+      ]
+    }
+  },
+  "alsoSee": {
+    "POST /api/v1/queue/12/call-next → 200": "an Appointment (see appointments.create.json) with status in_consultation and calledAt set",
+    "GET /api/v1/queue/stream": "event: queue\ndata: {\"appointmentId\":\"43437\",\"doctorId\":\"12\",\"status\":\"checked_in\",\"tokenNo\":2,\"visitDate\":\"2026-12-07\"}\n\n   (and `: ping` comment lines every 25 s)"
+  },
+  "notes": "Illustrative values in the real shape. The stream shows changes from the moment you connect; reload /queue/today after a reconnect.",
+  "errors": [
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "already_serving",
+          "message": "This doctor already has a patient in consultation. Complete that visit first."
+        }
       }
-    ]
-  }
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "queue_empty",
+          "message": "Nobody is checked in for this doctor."
+        }
+      }
+    },
+    {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "not_found",
+          "message": "Doctor not found."
+        }
+      }
+    },
+    {
+      "status": 429,
+      "body": {
+        "error": {
+          "code": "rate_limited",
+          "message": "Too many open live connections. Close another tab and retry."
+        }
+      }
+    }
+  ]
 }

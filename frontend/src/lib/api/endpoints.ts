@@ -2,7 +2,7 @@
 import { api } from "./client";
 import type {
   Appointment, AppointmentStatus, BookingSource, Department, Doctor, Leave, Page, Patient, PatientInput,
-  PatientListItem, Session, Slots, Staff, TimelineEntry,
+  PatientListItem, QueueDoctor, Session, Slots, Staff, TimelineEntry,
 } from "./types";
 
 export const auth = {
@@ -52,4 +52,9 @@ export const appointments = {
     api<Appointment>("/appointments", { method: "POST", body }),
   setStatus: (id: string, status: AppointmentStatus) =>
     api<Appointment>(`/appointments/${id}/status`, { method: "POST", body: { status } }),
+};
+
+export const queue = {
+  today: (doctorId?: string) => api<{ doctors: QueueDoctor[] }>("/queue/today", { query: { doctorId } }),
+  callNext: (doctorId: string) => api<Appointment>(`/queue/${doctorId}/call-next`, { method: "POST" }),
 };

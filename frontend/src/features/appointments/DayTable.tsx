@@ -12,12 +12,14 @@ import { doctors } from "@/lib/api/endpoints";
 import type { AppointmentStatus } from "@/lib/api/types";
 import { addDays, formatDayShort, formatTime, humanize, todayIn } from "@/lib/format";
 import { RowActions } from "./RowActions";
+import { useQueueStream } from "./useQueueStream";
 import { useDay } from "./hooks";
 
 const STATUSES: AppointmentStatus[] = ["booked", "checked_in", "in_consultation", "completed", "cancelled", "no_show"];
 
 export function DayTable({ tz }: { tz?: string }) {
   const today = todayIn(tz);
+  useQueueStream();
   const [date, setDate] = useState(today);
   const [doctorId, setDoctorId] = useState("");
   const [status, setStatus] = useState<AppointmentStatus | "">("");

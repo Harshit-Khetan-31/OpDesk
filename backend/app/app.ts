@@ -13,6 +13,7 @@ import { requestId } from './middleware/requestId.js';
 import { appointmentsRouter } from './routes/appointments.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { patientsRouter } from './routes/patients.routes.js';
+import { queueRouter } from './routes/queue.routes.js';
 import { setupRouter } from './routes/setup.routes.js';
 
 export function createApp() {
@@ -49,6 +50,7 @@ export function createApp() {
   app.use('/api/v1', setupRouter()); // /staff, /departments, /doctors
   app.use('/api/v1', patientsRouter()); // /patients
   app.use('/api/v1', appointmentsRouter()); // /appointments
+  app.use('/api/v1', queueRouter()); // /queue
 
   // Unknown route → 404, then every error → { error: { code, message, fields? } } (contracts/API.md "Errors").
   app.use(notFoundHandler);

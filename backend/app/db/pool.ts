@@ -3,6 +3,7 @@
 import pg from 'pg';
 import { appDatabaseUrl } from '../config/env.js';
 import { logger } from '../lib/logger.js';
+import { queueHub } from '../realtime/queue.sse.js';
 
 // A SQL `date` (OID 1082) has no time zone. node-postgres would turn it into a JS Date at local midnight,
 // which shifts the day when serialised to JSON. Keep it as the 'YYYY-MM-DD' text Postgres sends.
@@ -32,5 +33,6 @@ export async function pingDatabase(): Promise<boolean> {
 }
 
 export async function closePools(): Promise<void> {
+  await queueHub.close();
   await appPool.end();
 }

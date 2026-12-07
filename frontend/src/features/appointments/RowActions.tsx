@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import type { Appointment, AppointmentStatus } from "@/lib/api/types";
 import { actionsFor, useSetStatus } from "./hooks";
@@ -15,6 +15,15 @@ export function RowActions({ a, only }: { a: Appointment; only?: "primary" }) {
   const m = useSetStatus();
   const [pending, setPending] = useState<AppointmentStatus | null>(null);
   const acts = actionsFor(a.status).filter((x) => !only || x.variant === only);
+  if (a.status === "in_consultation" || a.status === "completed") {
+    return (
+      <div className="flex justify-end">
+        <ButtonLink href={`/app/consult/${a.id}`} size="sm" variant={a.status === "in_consultation" ? "primary" : "secondary"}>
+          {a.status === "in_consultation" ? "Open consultation" : "View record"}
+        </ButtonLink>
+      </div>
+    );
+  }
   if (acts.length === 0) return null;
   const confirm = pending ? CONFIRM[pending] : undefined;
   return (

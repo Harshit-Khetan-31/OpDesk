@@ -72,3 +72,41 @@ export interface QueueDoctor {
   bookedCount: number; completedCount: number; avgWaitMinutes: number | null;
 }
 export interface QueueEvent { appointmentId: string; doctorId: string; status: AppointmentStatus; tokenNo: number; visitDate: string }
+
+// ---- Consultations, prescriptions, lab
+export interface Vitals {
+  bpSystolic: number | null; bpDiastolic: number | null; pulse: number | null;
+  temperatureC: number | null; weightKg: number | null; spo2: number | null;
+}
+export type Timing = "before_food" | "after_food" | "any";
+export interface PrescriptionItem {
+  lineNo: number; medicineId: string; medicine: string; dose: string; frequency: string;
+  durationDays: number; timing: Timing; instructions: string | null;
+}
+export interface Prescription { id: string; advice: string | null; items: PrescriptionItem[] }
+export interface LabItem {
+  labTestId: string; code: string; name: string; priceAtOrder: string; resultValue: string | null; isAbnormal: boolean | null;
+}
+export interface LabOrder { id: string; status: string; orderedAt: string; items: LabItem[] }
+export interface Consultation {
+  id: string; appointmentId: string; chiefComplaint: string; notes: string | null; vitals: Vitals; followUpDate: string | null;
+  diagnoses: { icdCode: string; title: string; isPrimary: boolean }[];
+  prescription: Prescription | null; labOrders: LabOrder[];
+}
+export interface ConsultationView {
+  appointment: Appointment;
+  consultation: Consultation | null;
+  patient: { id: string; fullName: string; mrn: string; dateOfBirth: string; gender: Gender; bloodGroup: BloodGroup | null; allergies: Allergy[] };
+  history: { appointmentId: string; visitDate: string; doctorName: string; chiefComplaint: string | null; diagnosis: string | null }[];
+}
+export interface ConsultationInput {
+  chiefComplaint: string; notes?: string; vitals?: Partial<Vitals>;
+  diagnoses: { icdCode: string; isPrimary: boolean }[]; followUpDate?: string;
+}
+export interface PrescriptionInput {
+  advice?: string;
+  items: { medicineId: string; dose: string; frequency: string; durationDays: number; timing: Timing; instructions?: string }[];
+}
+export interface IcdItem { code: string; title: string }
+export interface Medicine { id: string; genericName: string; brandName: string; form: string; strength: string }
+export interface LabTest { id: string; code: string; name: string; price: string; sampleType: string | null; unit: string | null; referenceRange: string | null; turnaroundHours: number | null }

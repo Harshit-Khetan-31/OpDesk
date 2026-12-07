@@ -20,6 +20,7 @@
 | 409 | `conflict` | unique violation, a row still referenced by others, lock / serialization conflict (retry) |
 | 409 | `slot_taken` | the doctor already has a live appointment overlapping that slot (exclusion constraint) |
 | 409 | `invalid_transition` | status change not allowed by the state machine |
+| 409 | `consultation_not_open` | writing a consultation, prescription or lab order for a visit that is not currently in consultation |
 | 409 | `already_serving` / `queue_empty` | call-next while the doctor has a patient in consultation / with nobody checked in |
 | 409 | `overpayment` / `invoice_not_payable` / `invoice_locked` / `invoice_exists` | billing rules (payment and invoice triggers / functions) |
 | 409 | `doctor_on_leave` / `already_discharged` / `slug_taken` | other business rules raised by the database |
@@ -149,14 +150,33 @@ Queue rules:
 ## Consultations, prescriptions, lab
 | Method | Path | Roles | Notes | Status |
 |---|---|---|---|---|
-| GET | `/consultations/by-appointment/:appointmentId` | doctor, staff | consultation (or null) + patient summary + allergies + last 3 visits | planned |
-| PUT | `/consultations/by-appointment/:appointmentId` | doctor | upsert `{ chiefComplaint, notes?, vitals: {...}, diagnoses: [{ icdCode, isPrimary }], followUpDate? }` | planned |
-| PUT | `/consultations/:id/prescription` | doctor | `{ advice?, items: [{ medicineId, dose, frequency, durationDays, timing, instructions? }] }` | planned |
-| POST | `/consultations/:id/lab-orders` | doctor | `{ labTestIds: [] }` | planned |
-| POST | `/consultations/:id/complete` | doctor | status → completed, generates the OPD invoice → `{ invoiceId }` | planned |
-| GET | `/catalog/icd?q=` · `/catalog/medicines?q=` · `/lab-tests` | staff | search catalogs | planned |
-| GET | `/lab-orders?status=` | staff | worklist | planned |
-| PATCH | `/lab-orders/:id/items/:testId` | staff | `{ resultValue, isAbnormal }` | planned |
+| GET | `/consultations/by-appointment/:appointmentId` | staff (a doctor: own appointments only) | → `ConsultationView`: the appointment, the consultation or `null`, the patient with allergies, the last 3 completed visits | implemented (T2.7) |
+| PUT | `/consultations/by-appointment/:appointmentId` | doctor (own appointment) | upsert `{ chiefComplaint, notes?, vitals?: {...}, diagnoses: [{ icdCode, isPrimary }], followUpDate? }` → `200 Consultation` | implemented (T2.7) |
+| PUT | `/consultations/:id/prescription` | doctor (own appointment) | `{ advice?, items: [{ medicineId, dose, frequency, durationDays, timing, instructions? }] }` replaces the prescription → `200 Prescription` | implemented (T2.7) |
+| POST | `/consultations/:id/lab-orders` | doctor (own appointment) | `{ labTestIds: ["3","7"] }` → `201 LabOrder` (prices copied at order time) | implemented (T2.7) |
+| POST | `/consultations/:id/complete` | doctor (own appointment) | the visit becomes `completed` and the OPD invoice is issued → `200 { invoiceId, invoiceNo, total }` | implemented (T2.7) |
+| GET | `/catalog/icd?q=` | staff | ICD-10 search by code or title → `{ items: [{ code, title }] }` (max 20) | implemented (T2.7) |
+| GET | `/catalog/medicines?q=` | staff | search by brand or generic name → `{ items: [{ id, genericName, brandName, form, strength }] }` (max 20) | implemented (T2.7) |
+| GET | `/lab-tests` | staff | the clinic's active tests → `{ items: [{ id, code, name, price, sampleType, unit, referenceRange, turnaroundHours }] }` | implemented (T2.7) |
+| GET | `/lab-orders?status=` | staff | worklist, newest first (max 100) → `{ items: LabOrderRow[] }` | implemented (T2.7) |
+| PATCH | `/lab-orders/:id/items/:testId` | staff | `{ resultValue, isAbnormal }` → `200 LabOrderRow` | implemented (T2.7) |
+
+Shapes (example: `contracts/examples/consultations.get.json`):
+- `Consultation`: `{ id, appointmentId, chiefComplaint, notes, vitals: { bpSystolic, bpDiastolic, pulse, temperatureC, weightKg, spo2 }, followUpDate, diagnoses: [{ icdCode, title, isPrimary }], prescription: Prescription | null, labOrders: LabOrder[] }`. Vitals are numbers or `null`; `temperatureC` and `weightKg` have one decimal.
+- `Prescription`: `{ id, advice, items: [{ lineNo, medicineId, medicine, dose, frequency, durationDays, timing, instructions }] }`, `medicine` being a display text like "Dolo 650 (Paracetamol 650 mg)", `lineNo` 1…n in the order sent.
+- `LabOrder`: `{ id, status, orderedAt, items: [{ labTestId, code, name, priceAtOrder, resultValue, isAbnormal }] }` with `priceAtOrder` a money string.
+- `LabOrderRow`: a `LabOrder` plus `{ appointmentId, patient: { id, fullName, mrn }, doctorName }`; items also carry `unit` and `referenceRange`.
+- `ConsultationView`: `{ appointment: Appointment, consultation: Consultation | null, patient: { id, fullName, mrn, dateOfBirth, gender, bloodGroup, allergies: [{ allergen, severity, notes }] }, history: [{ appointmentId, visitDate, doctorName, chiefComplaint, diagnosis }] }` where `diagnosis` is the primary ICD code and title or `null`.
+
+Rules:
+- Writing (consultation, prescription, lab orders, complete) needs a **doctor** session and **its own** appointment: another doctor's appointment, or one of another clinic, → `404`; reception, admin and owner → `403`. Reading is allowed to all staff, except that a doctor reads only its own appointments (`404` otherwise).
+- The visit must be open for writing: its appointment is `in_consultation` (called in with call-next or "Call in"). A visit that has not been called in, or one that is already `completed`, `cancelled` or `no_show` → `409 consultation_not_open`. Completing a visit that is not in consultation → `409 invalid_transition`.
+- `PUT …/by-appointment/:id` is an upsert: the first call creates the consultation, later calls replace its fields. `chiefComplaint` 2–500 chars; `notes` ≤ 4000. Vitals ranges (the database checks them too): `bpSystolic` 60–260 and above `bpDiastolic` 30–160, `pulse` 20–250, `temperatureC` 30–45, `weightKg` 0.5–400, `spo2` 50–100. Diagnoses: at most 20, ICD codes unique and known (`400` with `fields.diagnoses` otherwise), and when the list is not empty exactly one has `isPrimary: true`. The consultation and its diagnoses are written in one transaction.
+- The prescription is replaced as a whole (old lines deleted, new lines numbered 1…n, in one transaction). At most 20 items; `frequency` like `1-0-1` (digits or ½ for morning-noon-night), `timing` `before_food | after_food | any`, `durationDays` 1–365, `dose` 1–40 chars, `instructions` ≤ 200; an unknown `medicineId` → `400` with `fields.items`. An empty `items` list clears the lines and keeps the advice.
+- A lab order takes 1–20 distinct active test ids of the clinic (`400` with `fields.labTestIds` otherwise). Each line copies the test's current price into `priceAtOrder`, so a later price change does not change the bill.
+- Completing: in one transaction the visit goes `in_consultation → completed` (stamping `completedAt`) and `generate_opd_invoice` issues the invoice (consultation fee plus one line per lab test of non-cancelled orders). Completing twice → `409 invalid_transition` (the second call changes nothing and creates no second invoice).
+- Lab results: `resultValue` 1–200 chars, `isAbnormal` boolean. The first result moves an `ordered` order to `sample_collected`; when every test of the order has a result it becomes `resulted` (stamping `resultedAt`). A cancelled order → `409 conflict`. Entering a result again replaces it.
+- Catalog search: `q` is optional (empty returns the first 20 by name) and matches case-insensitively anywhere in the code or title (ICD) or in brand or generic name (medicines). The ICD and medicine catalogs are shared by every clinic; lab tests belong to one clinic.
 
 ## Beds and admissions
 | Method | Path | Notes | Status |
@@ -219,3 +239,4 @@ Any unknown path → `404 { error: { code: "not_found", message } }`; malformed 
 - T2.4: Patients section filled in (shapes, search order MRN → phone → name → similar, keyset cursor, timeline kinds); `emergencyContact*` and allergy `notes` fields added.
 - T2.5: Appointments: roles, rules, error list and `cancelledAt` added; patient self-booking rules; doctors change status only on their own appointments; `status` filter accepts several values.
 - T2.6: Queue: `/queue/today` shape, call-next rules and errors, SSE stream shape, heartbeat and connection cap.
+- T2.7: Consultations, prescriptions, lab orders, completion with the OPD invoice, catalogs and the lab worklist: shapes, rules and the `consultation_not_open` code.

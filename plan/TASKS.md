@@ -76,7 +76,7 @@
 - [x] **T2.6** Live queue: today view, call-next, SSE stream  ·  needs: T2.5  ·  prompt: `prompts/T2.6.md`
   - ✔ A manual demo: curl the stream in one terminal, check in a patient in another, and see the event (paste both outputs).
   - ✔ A test for call-next ordering.
-- [ ] **T2.7** Consultations, prescriptions, lab orders, catalogs  ·  needs: T2.5  ·  prompt: `prompts/T2.7.md`
+- [x] **T2.7** Consultations, prescriptions, lab orders, catalogs  ·  needs: T2.5  ·  prompt: `prompts/T2.7.md`
   - ✔ API tests incl. another doctor → 403/404 and completing twice → 409.
 - [ ] **T2.8** Beds, admissions, discharge  ·  needs: T2.7  ·  prompt: `prompts/T2.8.md`
   - ✔ API tests incl. admitting to an occupied bed → 409, and discharge creating an invoice with bed-days × rate.
@@ -109,7 +109,7 @@
 - [ ] **T4.3** _(partly done 2026-12-07: `/app` Today lanes with check-in / call-in / complete / Call next, updated by the live stream; two-window proof 739 ms and 841 ms; the TV board is not built)_ Reception queue and TV queue board  ·  needs: T4.2, T2.6  ·  prompt: `prompts/T4.3.md`
   - ✔ With two browser windows, an action in one shows up in the other within 1s.
   - ✔ /ui-check passes for both routes.
-- [ ] **T4.4** Doctor consultation screen  ·  needs: T4.3, T2.7  ·  prompt: `prompts/T4.4.md`
+- [x] **T4.4** Doctor consultation screen  ·  needs: T4.3, T2.7  ·  prompt: `prompts/T4.4.md`
   - ✔ A full consultation completes and creates an invoice; keyboard-only completion is possible.
 - [ ] **T4.5** Billing screens  ·  needs: T4.4, T2.9  ·  prompt: `prompts/T4.5.md`
   - ✔ Partial then full payment updates status badges live.
@@ -169,3 +169,4 @@
 - [ ] **P-4** Booking limits (T2.5 red team F4, F5): one patient may hold overlapping appointments with different doctors, a patient login may book any number of online slots, and slots can be booked in year 9999. Options: a per-patient exclusion constraint on live slots, a cap on future live bookings for the patient role (e.g. 3) and/or a rate limit on `POST /appointments` for patients, and a booking horizon (e.g. 90 days) in `book_appointment` with a new error code.
 - [ ] **P-5** Logout does not revoke the JWT (T2.5 red team F6, from T2.2): a copied token works for 7 days after logout. Option: `users.tokens_valid_after` checked in `requireAuth` (it already re-reads the user row), bumped on logout; note it in docs/THREAT-MODEL.md.
 - [ ] **P-6** A deactivated doctor can still be booked (T2.5 red team F7, code review): `book_appointment` never checks `users.is_active`. Fix in a new migration (404 or a business code), with a test.
+- [ ] **P-7** Completing a visit through `POST /appointments/:id/status` skips the invoice (found in T2.7): the state machine allows `in_consultation → completed`, but only `POST /consultations/:id/complete` issues the OPD invoice, so a status-only completion leaves a completed visit with no bill. The UI no longer offers that button. Options: refuse `completed` on the status route (then use the consultation route only, tests in appointments.test.ts that walk to `completed` through it change), or make `set_appointment_status('completed')` call `generate_opd_invoice`. Needs a contract change.

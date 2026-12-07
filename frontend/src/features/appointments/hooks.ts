@@ -59,7 +59,7 @@ export function actionsFor(status: AppointmentStatus): Action[] {
         { status: "cancelled", label: "Cancel", variant: "danger" },
       ];
     case "in_consultation":
-      return [{ status: "completed", label: "Complete", variant: "primary" }];
+      return []; // completing a visit issues its bill, so it happens on the consultation screen
     default:
       return [];
   }

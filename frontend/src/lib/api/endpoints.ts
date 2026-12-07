@@ -1,7 +1,7 @@
 // One function per contract route that is implemented (contracts/API.md). Nothing else is called.
 import { api } from "./client";
 import type {
-  Appointment, AppointmentStatus, BookingSource, Department, Doctor, Leave, Page, Patient, PatientInput,
+  Appointment, AppointmentStatus, BookingSource, Consultation, ConsultationInput, ConsultationView, IcdItem, LabOrder, LabTest, Medicine, Prescription, PrescriptionInput, Department, Doctor, Leave, Page, Patient, PatientInput,
   PatientListItem, QueueDoctor, Session, Slots, Staff, TimelineEntry,
 } from "./types";
 
@@ -57,4 +57,19 @@ export const appointments = {
 export const queue = {
   today: (doctorId?: string) => api<{ doctors: QueueDoctor[] }>("/queue/today", { query: { doctorId } }),
   callNext: (doctorId: string) => api<Appointment>(`/queue/${doctorId}/call-next`, { method: "POST" }),
+};
+
+export const consultations = {
+  view: (appointmentId: string) => api<ConsultationView>(`/consultations/by-appointment/${appointmentId}`),
+  save: (appointmentId: string, body: ConsultationInput) =>
+    api<Consultation>(`/consultations/by-appointment/${appointmentId}`, { method: "PUT", body }),
+  prescription: (id: string, body: PrescriptionInput) => api<Prescription>(`/consultations/${id}/prescription`, { method: "PUT", body }),
+  labOrder: (id: string, labTestIds: string[]) => api<LabOrder>(`/consultations/${id}/lab-orders`, { method: "POST", body: { labTestIds } }),
+  complete: (id: string) => api<{ invoiceId: string; invoiceNo: string; total: string }>(`/consultations/${id}/complete`, { method: "POST" }),
+};
+
+export const catalog = {
+  icd: (q: string) => api<{ items: IcdItem[] }>("/catalog/icd", { query: { q } }),
+  medicines: (q: string) => api<{ items: Medicine[] }>("/catalog/medicines", { query: { q } }),
+  labTests: () => api<{ items: LabTest[] }>("/lab-tests"),
 };

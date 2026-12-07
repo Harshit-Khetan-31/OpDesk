@@ -1,0 +1,218 @@
+{
+  "request": "GET /api/v1/consultations/by-appointment/16291 (any staff session; a doctor only for its own visits)",
+  "response": {
+    "status": 200,
+    "body": {
+      "appointment": {
+        "id": "16291",
+        "patient": {
+          "id": "2336",
+          "fullName": "Deenabandhu Nayar",
+          "mrn": "OPD-002336"
+        },
+        "doctor": {
+          "id": "6",
+          "fullName": "Dr. Chidaatma Nayar",
+          "room": "Room 2"
+        },
+        "slotStart": "2026-12-07T06:40:00.000Z",
+        "slotEnd": "2026-12-07T06:50:00.000Z",
+        "visitDate": "2026-12-07",
+        "tokenNo": 3,
+        "status": "completed",
+        "source": "online",
+        "reason": null,
+        "checkedInAt": "2026-12-07T11:47:16.312Z",
+        "calledAt": "2026-12-07T11:47:16.361Z",
+        "completedAt": "2026-12-07T11:47:16.732Z",
+        "cancelledAt": null
+      },
+      "consultation": {
+        "id": "37037",
+        "appointmentId": "16291",
+        "chiefComplaint": "Fever for 3 days",
+        "notes": "Throat congested",
+        "vitals": {
+          "bpSystolic": 120,
+          "bpDiastolic": 80,
+          "pulse": 92,
+          "temperatureC": 38.6,
+          "weightKg": 64.5,
+          "spo2": 98
+        },
+        "followUpDate": "2026-12-14",
+        "diagnoses": [
+          {
+            "icdCode": "R50.9",
+            "title": "Fever, unspecified",
+            "isPrimary": true
+          }
+        ],
+        "prescription": {
+          "id": "34092",
+          "advice": "Rest and fluids",
+          "items": [
+            {
+              "lineNo": 1,
+              "medicineId": "4",
+              "medicine": "Calpol (Paracetamol 120 mg/5 ml)",
+              "dose": "1 tab",
+              "frequency": "1-1-1",
+              "durationDays": 3,
+              "timing": "after_food",
+              "instructions": null
+            },
+            {
+              "lineNo": 2,
+              "medicineId": "4",
+              "medicine": "Calpol (Paracetamol 120 mg/5 ml)",
+              "dose": "1 tab",
+              "frequency": "0-0-1",
+              "durationDays": 5,
+              "timing": "any",
+              "instructions": "if fever returns"
+            }
+          ]
+        },
+        "labOrders": [
+          {
+            "id": "11067",
+            "status": "resulted",
+            "orderedAt": "2026-12-07T11:47:16.635Z",
+            "items": [
+              {
+                "labTestId": "7",
+                "code": "CRP",
+                "name": "C-reactive protein",
+                "priceAtOrder": "450.00",
+                "resultValue": "11.2",
+                "isAbnormal": true
+              }
+            ]
+          }
+        ]
+      },
+      "patient": {
+        "id": "2336",
+        "fullName": "Deenabandhu Nayar",
+        "mrn": "OPD-002336",
+        "dateOfBirth": "1946-03-28",
+        "gender": "male",
+        "bloodGroup": "B-",
+        "allergies": [
+          {
+            "allergen": "Pollen",
+            "severity": "severe",
+            "notes": null
+          }
+        ]
+      },
+      "history": [
+        {
+          "appointmentId": "3386",
+          "visitDate": "2026-11-16",
+          "doctorName": "Dr. Chidaatma Nayar",
+          "chiefComplaint": "Repeat prescription",
+          "diagnosis": "N39.0 Urinary tract infection, site not specified"
+        }
+      ]
+    }
+  },
+  "alsoSee": {
+    "PUT /api/v1/consultations/by-appointment/16291 (doctor)": {
+      "chiefComplaint": "Fever for 3 days",
+      "notes": "Throat congested",
+      "vitals": {
+        "bpSystolic": 120,
+        "bpDiastolic": 80,
+        "pulse": 92,
+        "temperatureC": 38.6,
+        "weightKg": 64.5,
+        "spo2": 98
+      },
+      "diagnoses": [
+        {
+          "icdCode": "R50.9",
+          "isPrimary": true
+        }
+      ],
+      "followUpDate": "2026-12-14"
+    },
+    "PUT /api/v1/consultations/37037/prescription (doctor)": {
+      "advice": "Rest and fluids",
+      "items": [
+        {
+          "medicineId": "…",
+          "dose": "1 tab",
+          "frequency": "1-1-1",
+          "durationDays": 3,
+          "timing": "after_food"
+        }
+      ]
+    },
+    "POST /api/v1/consultations/37037/lab-orders (doctor)": {
+      "labTestIds": [
+        "…"
+      ]
+    },
+    "POST /api/v1/consultations/37037/complete (doctor) → 200": {
+      "invoiceId": "37093",
+      "invoiceNo": "INV-2026-013957",
+      "total": "950.00"
+    }
+  },
+  "notes": "Seeded data (fake). total 950.00 = consultation fee 500.00 + CRP 450.00. Money is a string, vitals are numbers.",
+  "errors": [
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "consultation_not_open",
+          "message": "Call the patient in before writing the consultation."
+        }
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "invalid_transition",
+          "message": "Completed -> completed is not allowed."
+        }
+      },
+      "when": "completing twice"
+    },
+    {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "not_found",
+          "message": "Consultation not found."
+        }
+      },
+      "when": "another doctor's visit, or another clinic"
+    },
+    {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "forbidden",
+          "message": "Your role cannot do this."
+        }
+      },
+      "when": "reception, admin or owner try to write"
+    },
+    {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid",
+          "message": "Check the highlighted fields.",
+          "fields": {
+            "diagnoses": "Choose exactly one primary diagnosis"
+          }
+        }
+      }
+    }
+  ]
+}

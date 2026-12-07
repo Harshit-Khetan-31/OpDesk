@@ -2,8 +2,10 @@
 import {
   CalendarCheck,
   CalendarPlus,
+  ChartLineUp,
   House,
   List,
+  Receipt,
   SignOut,
   Stethoscope,
   UsersThree,
@@ -29,8 +31,10 @@ interface NavItem {
 }
 const NAV: NavItem[] = [
   { href: "/app", label: "Today", icon: <House size={18} aria-hidden />, roles: ["owner", "admin", "receptionist", "doctor"], exact: true },
+  { href: "/app/dashboard", label: "Dashboard", icon: <ChartLineUp size={18} aria-hidden />, roles: ["owner", "admin"] },
   { href: "/app/appointments", label: "Appointments", icon: <CalendarCheck size={18} aria-hidden />, roles: ["owner", "admin", "receptionist", "doctor"] },
   { href: "/app/book", label: "Book a visit", icon: <CalendarPlus size={18} aria-hidden />, roles: ["owner", "admin", "receptionist"] },
+  { href: "/app/billing", label: "Billing", icon: <Receipt size={18} aria-hidden />, roles: ["owner", "admin", "receptionist"] },
   { href: "/app/patients", label: "Patients", icon: <IdentificationCard size={18} aria-hidden />, roles: ["owner", "admin", "receptionist", "doctor"] },
   { href: "/app/doctors", label: "Doctors", icon: <Stethoscope size={18} aria-hidden />, roles: ["owner", "admin", "receptionist", "doctor"] },
   { href: "/app/staff", label: "Staff", icon: <UsersThree size={18} aria-hidden />, roles: ["owner", "admin"] },

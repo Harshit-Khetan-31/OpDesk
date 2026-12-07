@@ -77,3 +77,16 @@ export function humanize(s: string): string {
   const t = s.replace(/_/g, " ");
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
+
+/** Chart axes and tiles: 1250000 → "₹12.5L", 34000000 → "₹3.4Cr", 4200 → "₹4.2K". Display only, never arithmetic. */
+export function formatMoneyCompact(n: number): string {
+  const abs = Math.abs(n);
+  const trim = (x: number) => String(Math.round(x * 10) / 10);
+  if (abs >= 1e7) return `₹${trim(n / 1e7)}Cr`;
+  if (abs >= 1e5) return `₹${trim(n / 1e5)}L`;
+  if (abs >= 1e3) return `₹${trim(n / 1e3)}K`;
+  return `₹${Math.round(n)}`;
+}
+
+/** 12.345 → "12.3%"; null → "—". */
+export const formatPercent = (n: number | null | undefined): string => (n == null ? "—" : `${n.toFixed(1)}%`);

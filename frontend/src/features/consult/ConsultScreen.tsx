@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorState, Skeleton } from "@/components/ui/States";
-import { useSession } from "@/features/auth/useSession";
+import { DESK, useSession } from "@/features/auth/useSession";
 import { consultations } from "@/lib/api/endpoints";
 import { ageFrom, formatDate, formatMoney, formatTime, humanize } from "@/lib/format";
 import { ConsultationForm } from "./ConsultationForm";
@@ -16,7 +16,7 @@ import { ConsultationForm } from "./ConsultationForm";
 export function ConsultScreen({ appointmentId }: { appointmentId: string }) {
   const { data: session } = useSession();
   // Kept here, not in the form: the view reloads after completion and the form remounts with the new status.
-  const [done, setDone] = useState<{ invoiceNo: string; total: string } | null>(null);
+  const [done, setDone] = useState<{ invoiceId: string; invoiceNo: string; total: string } | null>(null);
   const q = useQuery({ queryKey: ["consultation", appointmentId], queryFn: () => consultations.view(appointmentId) });
 
   if (q.isPending)
@@ -37,6 +37,7 @@ export function ConsultScreen({ appointmentId }: { appointmentId: string }) {
         </p>
         <div className="mt-6 flex justify-center gap-2">
           <ButtonLink href="/app" variant="primary">Back to today</ButtonLink>
+          {session && DESK.includes(session.user.role) && <ButtonLink href={`/app/billing/${done.invoiceId}`}>Open invoice</ButtonLink>}
           <ButtonLink href={`/app/patients/${v.patient.id}`}>Open patient record</ButtonLink>
         </div>
       </Card>

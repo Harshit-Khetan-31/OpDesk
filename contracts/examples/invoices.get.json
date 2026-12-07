@@ -1,25 +1,135 @@
 {
-  "request": { "method": "GET", "path": "/api/v1/invoices/3301" },
-  "response_200": {
-    "id": "3301",
-    "invoiceNo": "INV-2026-003301",
-    "status": "partially_paid",
-    "patient": { "id": "214", "fullName": "Ananya Kulkarni", "mrn": "OPD-000214" },
-    "appointmentId": "8812",
-    "admissionId": null,
-    "items": [
-      { "lineNo": 1, "itemType": "consultation", "description": "Consultation, Dr. Kavya Mehta", "quantity": "1.00", "unitPrice": "500.00", "amount": "500.00" },
-      { "lineNo": 2, "itemType": "lab", "description": "Complete blood count (CBC)", "quantity": "1.00", "unitPrice": "350.00", "amount": "350.00" }
-    ],
-    "subtotal": "850.00",
-    "discount": "0.00",
-    "tax": "0.00",
-    "total": "850.00",
-    "amountPaid": "500.00",
-    "amountDue": "350.00",
-    "payments": [
-      { "id": "901", "amount": "500.00", "method": "upi", "reference": "UPI-REF-DEMO", "paidAt": "2026-12-02T11:02:00+05:30" }
-    ],
-    "issuedAt": "2026-12-02T10:58:00+05:30"
-  }
+  "request": "GET /api/v1/invoices/37097 (owner, admin or receptionist session)",
+  "response": {
+    "status": 200,
+    "body": {
+      "id": "37097",
+      "invoiceNo": "INV-2026-013961",
+      "status": "paid",
+      "patient": {
+        "id": "1541",
+        "fullName": "Dhaanyalakshmi Ganaka",
+        "mrn": "OPD-001541"
+      },
+      "appointmentId": "16287",
+      "admissionId": null,
+      "items": [
+        {
+          "lineNo": 1,
+          "itemType": "consultation",
+          "description": "OPD consultation",
+          "quantity": "1.00",
+          "unitPrice": "450.00",
+          "amount": "450.00"
+        }
+      ],
+      "subtotal": "450.00",
+      "discount": "0.00",
+      "tax": "0.00",
+      "total": "450.00",
+      "amountPaid": "450.00",
+      "amountDue": "0.00",
+      "payments": [
+        {
+          "id": "40887",
+          "amount": "300.00",
+          "method": "upi",
+          "reference": "UPI-DEMO-1",
+          "paidAt": "2026-12-07T12:39:03.188Z",
+          "receivedBy": "Bhuvanesh Desai"
+        },
+        {
+          "id": "40889",
+          "amount": "150.00",
+          "method": "cash",
+          "reference": null,
+          "paidAt": "2026-12-07T12:39:03.262Z",
+          "receivedBy": "Bhuvanesh Desai"
+        }
+      ],
+      "issuedAt": "2026-12-07T12:32:24.259Z",
+      "createdAt": "2026-12-07T12:32:24.259Z",
+      "notes": null
+    }
+  },
+  "alsoSee": {
+    "GET /api/v1/invoices?status=issued&limit=1 -> InvoiceRow": {
+      "id": "37097",
+      "invoiceNo": "INV-2026-013961",
+      "status": "paid",
+      "patient": {
+        "id": "1541",
+        "fullName": "Dhaanyalakshmi Ganaka",
+        "mrn": "OPD-001541"
+      },
+      "total": "450.00",
+      "amountPaid": "450.00",
+      "amountDue": "0.00",
+      "issuedAt": "2026-12-07T12:32:24.259Z",
+      "createdAt": "2026-12-07T12:32:24.259Z"
+    },
+    "POST /api/v1/invoices/:id/payments": {
+      "amount": "300.00",
+      "method": "upi",
+      "reference": "UPI-DEMO-1"
+    },
+    "POST /api/v1/invoices/:id/items (draft only)": {
+      "itemType": "procedure",
+      "description": "Dressing",
+      "quantity": "1",
+      "unitPrice": "150.00"
+    },
+    "GET /api/v1/invoices/:id/pdf": "application/pdf, Content-Disposition: inline; filename=\"<invoiceNo>.pdf\""
+  },
+  "notes": "Seeded data (fake). Every amount is a string computed by the database (amountPaid, amountDue included).",
+  "errors": [
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "overpayment",
+          "message": "…"
+        }
+      },
+      "when": "the payment would bring the paid total above the invoice total"
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "invoice_not_payable",
+          "message": "…"
+        }
+      },
+      "when": "the invoice is paid, void or still a draft"
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "invoice_locked",
+          "message": "Lines can only be added while the invoice is a draft (it is issued)."
+        }
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "invoice_empty",
+          "message": "Add at least one line before issuing the invoice."
+        }
+      }
+    },
+    {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "forbidden",
+          "message": "Your role cannot do this."
+        }
+      },
+      "when": "a doctor or patient session"
+    }
+  ]
 }

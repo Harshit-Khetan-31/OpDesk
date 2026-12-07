@@ -12,6 +12,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestId } from './middleware/requestId.js';
 import { appointmentsRouter } from './routes/appointments.routes.js';
 import { authRouter } from './routes/auth.routes.js';
+import { billingRouter } from './routes/billing.routes.js';
 import { consultationsRouter } from './routes/consultations.routes.js';
 import { patientsRouter } from './routes/patients.routes.js';
 import { queueRouter } from './routes/queue.routes.js';
@@ -52,6 +53,7 @@ export function createApp() {
   app.use('/api/v1', patientsRouter()); // /patients
   app.use('/api/v1', appointmentsRouter()); // /appointments
   app.use('/api/v1', queueRouter()); // /queue
+  app.use('/api/v1', billingRouter()); // /invoices
   app.use('/api/v1', consultationsRouter()); // /consultations, /catalog, /lab-tests, /lab-orders
 
   // Unknown route → 404, then every error → { error: { code, message, fields? } } (contracts/API.md "Errors").

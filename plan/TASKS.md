@@ -80,7 +80,7 @@
   - ✔ API tests incl. another doctor → 403/404 and completing twice → 409.
 - [ ] **T2.8** Beds, admissions, discharge  ·  needs: T2.7  ·  prompt: `prompts/T2.8.md`
   - ✔ API tests incl. admitting to an occupied bed → 409, and discharge creating an invoice with bed-days × rate.
-- [ ] **T2.9** Billing: invoices, payments, PDF  ·  needs: T2.7  ·  prompt: `prompts/T2.9.md`
+- [x] **T2.9** Billing: invoices, payments, PDF  ·  needs: T2.7  ·  prompt: `prompts/T2.9.md`
   - ✔ API tests; open a generated PDF and describe it (or render page 1 to PNG and look at it).
 - [ ] **T2.10** Analytics endpoints over views  ·  needs: T1.9, T2.2  ·  prompt: `prompts/T2.10.md`
   - ✔ API tests that check numbers against a hand-computed fixture (small dataset with known answers).
@@ -111,7 +111,7 @@
   - ✔ /ui-check passes for both routes.
 - [x] **T4.4** Doctor consultation screen  ·  needs: T4.3, T2.7  ·  prompt: `prompts/T4.4.md`
   - ✔ A full consultation completes and creates an invoice; keyboard-only completion is possible.
-- [ ] **T4.5** Billing screens  ·  needs: T4.4, T2.9  ·  prompt: `prompts/T4.5.md`
+- [x] **T4.5** Billing screens  ·  needs: T4.4, T2.9  ·  prompt: `prompts/T4.5.md`
   - ✔ Partial then full payment updates status badges live.
 - [ ] ✂ **T4.6** Beds ward map, admit and discharge  ·  needs: T4.5, T2.8  ·  prompt: `prompts/T4.6.md`
   - ✔ Admit → discharge → invoice works end to end.
@@ -170,3 +170,4 @@
 - [ ] **P-5** Logout does not revoke the JWT (T2.5 red team F6, from T2.2): a copied token works for 7 days after logout. Option: `users.tokens_valid_after` checked in `requireAuth` (it already re-reads the user row), bumped on logout; note it in docs/THREAT-MODEL.md.
 - [ ] **P-6** A deactivated doctor can still be booked (T2.5 red team F7, code review): `book_appointment` never checks `users.is_active`. Fix in a new migration (404 or a business code), with a test.
 - [ ] **P-7** Completing a visit through `POST /appointments/:id/status` skips the invoice (found in T2.7): the state machine allows `in_consultation → completed`, but only `POST /consultations/:id/complete` issues the OPD invoice, so a status-only completion leaves a completed visit with no bill. The UI no longer offers that button. Options: refuse `completed` on the status route (then use the consultation route only, tests in appointments.test.ts that walk to `completed` through it change), or make `set_appointment_status('completed')` call `generate_opd_invoice`. Needs a contract change.
+- [ ] **P-8** No route creates a draft invoice (found in T2.9): `POST /invoices/:id/items` and `/issue` only apply to drafts, and drafts are created by nothing in the API (OPD invoices are issued at once, admission invoices at discharge). Options: `POST /invoices {patientId}` for walk-in billing (procedures, lab-only), or drop the draft routes. Needs a contract decision.

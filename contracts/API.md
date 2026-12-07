@@ -20,6 +20,7 @@
 | 409 | `conflict` | unique violation, a row still referenced by others, lock / serialization conflict (retry) |
 | 409 | `slot_taken` | the doctor already has a live appointment overlapping that slot (exclusion constraint) |
 | 409 | `invalid_transition` | status change not allowed by the state machine |
+| 409 | `invoice_empty` | issuing an invoice that has no lines |
 | 409 | `consultation_not_open` | writing a consultation, prescription or lab order for a visit that is not currently in consultation |
 | 409 | `already_serving` / `queue_empty` | call-next while the doctor has a patient in consultation / with nobody checked in |
 | 409 | `overpayment` / `invoice_not_payable` / `invoice_locked` / `invoice_exists` | billing rules (payment and invoice triggers / functions) |
@@ -185,28 +186,49 @@ Rules:
 | POST | `/admissions` | `{ patientId, bedId, admittingDoctorId, reason }` · 409 if the bed is occupied | planned |
 | POST | `/admissions/:id/discharge` | → `{ invoiceId }` (procedure, one transaction) | planned |
 
-## Billing
+## Billing (owner, admin, receptionist)
 | Method | Path | Notes | Status |
 |---|---|---|---|
-| GET | `/invoices?status=&from=&to=` | list | planned |
-| GET | `/invoices/:id` | invoice + items + payments + `amountPaid`, `amountDue` | planned |
-| POST | `/invoices/:id/items` | add a line (draft only) | planned |
-| POST | `/invoices/:id/issue` | draft → issued | planned |
-| POST | `/invoices/:id/payments` | `{ amount, method, reference? }` · 409 `overpayment` | planned |
-| GET | `/invoices/:id/pdf` | `application/pdf` | planned |
+| GET | `/invoices?status=&from=&to=&limit=&cursor=` | list, newest first → `{ items: InvoiceRow[], nextCursor }` | implemented (T2.9) |
+| GET | `/invoices/:id` | → `Invoice`: items, payments, `amountPaid`, `amountDue` | implemented (T2.9) |
+| POST | `/invoices/:id/items` | `{ itemType, description, quantity, unitPrice }` adds a line (draft only) → `201 Invoice` · 409 `invoice_locked` | implemented (T2.9) |
+| POST | `/invoices/:id/issue` | draft → issued → `200 Invoice` · 409 `invalid_transition` / `invoice_empty` | implemented (T2.9) |
+| POST | `/invoices/:id/payments` | `{ amount, method, reference? }` → `201 Invoice` · 409 `overpayment` / `invoice_not_payable` | implemented (T2.9) |
+| GET | `/invoices/:id/pdf` | `application/pdf` (inline) | implemented (T2.9) |
+
+Shapes (example: `contracts/examples/invoices.get.json`):
+- `InvoiceRow`: `{ id, invoiceNo, status, patient: { id, fullName, mrn }, total, amountPaid, amountDue, issuedAt, createdAt }`.
+- `Invoice`: `{ id, invoiceNo, status, patient, appointmentId, admissionId, items: [{ lineNo, itemType, description, quantity, unitPrice, amount }], subtotal, discount, tax, total, amountPaid, amountDue, payments: [{ id, amount, method, reference, paidAt, receivedBy }], issuedAt, createdAt, notes }`. Every amount is a money string with 2 decimals (`quantity` too); `amountPaid` and `amountDue` are summed by the database, never by the browser. `payments` are oldest first.
+
+Rules:
+- Billing routes are for **owner, admin and receptionist** (a doctor or patient session → `403`); another clinic's invoice → `404`.
+- `status` filter: `draft | issued | partially_paid | paid | void`; `from` / `to` are dates (`YYYY-MM-DD`, inclusive, in the clinic's timezone) on the issue date (the creation date for a draft); a bad value → `400`. `limit` 1–50 (default 25); `nextCursor` is opaque and is sent back with the same filters (keyset on the invoice id).
+- Invoices are created by the system: the OPD invoice when a consultation is completed (T2.7) and the admission invoice at discharge. A draft only exists for such flows; adding lines is allowed **only while it is a draft** (`409 invoice_locked` otherwise). `itemType` is `consultation | lab | bed | procedure | medicine | other`; `description` 1–200 chars; `quantity` 0.01–99999 with up to 2 decimals; `unitPrice` ≥ 0 with up to 2 decimals. The database computes `amount = quantity × unitPrice` and the invoice totals.
+- Issuing needs at least one line (`409 invoice_empty`) and a draft (`409 invalid_transition`); it stamps `issuedAt`.
+- A payment needs an `issued` or `partially_paid` invoice (`409 invoice_not_payable`), `amount` > 0 with up to 2 decimals, and must not push the paid total above the invoice total (`409 overpayment`, and nothing is stored). The database locks the invoice, so two cashiers paying at once cannot both slip under the total. When the paid total equals the total the invoice becomes `paid`, otherwise `partially_paid`. `method` is `cash | upi | card | insurance`; `reference` ≤ 80 chars. `receivedBy` is the signed-in user.
+- The PDF shows the clinic (name, city, phone, GSTIN when set), the invoice number and date, the patient, the lines, totals, payments, and the amount due, with rupee amounts in Indian grouping, and the footer "Computer-generated invoice". Fonts are embedded (IBM Plex, SIL Open Font Licence).
 
 ## Analytics (`owner`, `admin`)
-All take `?from=YYYY-MM-DD&to=YYYY-MM-DD` (max 366 days) and optional `doctorId`, `departmentId`.
+All routes are `GET`, for **owner and admin** only (any other role → `403`), and read the signed-in clinic only. Parameters: `from` and `to` (`YYYY-MM-DD`, inclusive, clinic timezone; default: the last 30 days ending today), optional `doctorId` and `departmentId`. `to` before `from`, or more than 366 days, or a bad id / date → `400 invalid`. Money is a string with 2 decimals; rates are percentages as numbers with one decimal (`null` when there is nothing to divide); counts are integers.
+
 | Path | Response | Source |
 |---|---|---|
-| `/analytics/kpis` | `{ revenue, revenuePrev, visits, visitsPrev, noShowRate, noShowRatePrev, avgWaitMinutes, bedOccupancy }` | views |
-| `/analytics/revenue-trend` | `{ points: [{ date, invoiced, collected }], previous: [...] }` | `v_daily_revenue` |
-| `/analytics/doctor-load` | `{ rows: [{ doctorId, name, booked, completed, noShows, avgConsultMinutes }] }` | `v_doctor_load` |
-| `/analytics/no-show-heatmap` | `{ cells: [{ weekday, hour, rate, total }] }` | `v_no_show_by_slot` |
-| `/analytics/top-diagnoses` | `{ rows: [{ icdCode, title, count, rank }] }` | `v_top_diagnoses` |
-| `/analytics/bed-occupancy` | `{ wards: [{ wardId, name, beds, occupied, rate }] }` | `v_bed_occupancy` |
-| `/analytics/outstanding` | `{ rows: [{ invoiceId, invoiceNo, patientName, due, daysOverdue }] }` | `v_outstanding_invoices` |
-| `/analytics/export.csv?report=` | CSV download | |
+| `/analytics/kpis` | `{ period: { from, to }, previous: { from, to }, revenue, revenuePrev, visits, visitsPrev, noShowRate, noShowRatePrev, avgWaitMinutes, bedOccupancy }` | `payments`, `appointments`, `v_bed_occupancy` |
+| `/analytics/revenue-trend` | `{ points: [{ date, invoiced, collected }], previous: [{ date, invoiced, collected }] }` | `v_daily_revenue` |
+| `/analytics/doctor-load` | `{ rows: [{ doctorId, name, department, booked, completed, noShows, avgConsultMinutes, avgWaitMinutes }] }` | `v_doctor_load` |
+| `/analytics/no-show-heatmap` | `{ cells: [{ weekday, hour, rate, total, noShows }] }` (`weekday` 1 = Monday … 7 = Sunday) | `appointments` |
+| `/analytics/top-diagnoses` | `{ rows: [{ icdCode, title, count, rank }] }` (top 10; equal counts share a rank) | consultation tables |
+| `/analytics/bed-occupancy` | `{ wards: [{ wardId, name, wardType, beds, occupied, free, rate }] }` | `v_bed_occupancy` |
+| `/analytics/outstanding` | `{ rows: [{ invoiceId, invoiceNo, patientName, mrn, status, due, daysOverdue }] }` (oldest first, at most 100) | `v_outstanding_invoices` |
+| `/analytics/export.csv?report=` | CSV download (`revenue`, `doctor-load`, `diagnoses` or `outstanding`) with a header row | same queries |
+
+Definitions:
+- `previous` is the period of equal length that ends the day before `from`. `revenue` is the money **collected** (sum of payments whose date falls in the period); `visits` counts **completed** visits dated in the period; `noShowRate` = no-shows ÷ (completed + no-shows) of visits dated in the period; `avgWaitMinutes` is the average of (called in − checked in) over visits of the period that were called, in whole minutes; `bedOccupancy` is the share of active beds with an open admission **now** (it ignores the period).
+- `revenue-trend` has one point per day of the period (days without activity are `0.00`), and `previous` has one per day of the previous period, in the same order, so a chart can overlay them by position. `invoiced` is by issue date, `collected` by payment date.
+- `doctor-load`: one row per doctor with visits in the period, summed over the days, most completed first; `booked` excludes cancelled visits.
+- Filters: `doctorId` and `departmentId` narrow `visits`, `noShowRate`, `avgWaitMinutes`, `doctor-load`, `no-show-heatmap` and `top-diagnoses`. Revenue, bed occupancy and outstanding invoices are **clinic-wide** (payments are not tied to a doctor) and ignore them. A doctor or department of another clinic gives empty results, never another clinic's numbers.
+- `outstanding` lists invoices that are issued or partly paid with money still due, as of now (the period is ignored); `daysOverdue` counts whole days since issue.
+- The CSV streams rows as they are read (no buffering of the whole result), uses `,` separators, quotes text that needs it, and sends `Content-Disposition: attachment; filename="<report>-<from>-<to>.csv"`. A text value starting with `=`, `+`, `-` or `@` is prefixed with a single quote so spreadsheet programs do not run it as a formula. An unknown `report` → `400`.
 
 ## Ask OPDesk (`owner`, `admin`)
 | Method | Path | Notes | Status |
@@ -240,3 +262,5 @@ Any unknown path → `404 { error: { code: "not_found", message } }`; malformed 
 - T2.5: Appointments: roles, rules, error list and `cancelledAt` added; patient self-booking rules; doctors change status only on their own appointments; `status` filter accepts several values.
 - T2.6: Queue: `/queue/today` shape, call-next rules and errors, SSE stream shape, heartbeat and connection cap.
 - T2.7: Consultations, prescriptions, lab orders, completion with the OPD invoice, catalogs and the lab worklist: shapes, rules and the `consultation_not_open` code.
+- T2.9: Billing: list, detail, add line, issue, pay, PDF; amounts summed by the database; roles owner/admin/receptionist; `invoice_empty`.
+- T2.10: Analytics: exact definitions, previous-period rule, which filters apply, CSV rules.

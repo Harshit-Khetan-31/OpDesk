@@ -1,7 +1,7 @@
 // One function per contract route that is implemented (contracts/API.md). Nothing else is called.
-import { api } from "./client";
+import { api, API_URL } from "./client";
 import type {
-  Appointment, AppointmentStatus, BookingSource, Consultation, ConsultationInput, ConsultationView, IcdItem, LabOrder, LabTest, Medicine, Prescription, PrescriptionInput, Department, Doctor, Leave, Page, Patient, PatientInput,
+  Appointment, AppointmentStatus, DiagnosisRow, DoctorLoadRow, HeatCellData, Kpis, OutstandingRow, RevenuePoint, WardRow, Invoice, InvoiceRow, InvoiceStatus, PaymentMethod, BookingSource, Consultation, ConsultationInput, ConsultationView, IcdItem, LabOrder, LabTest, Medicine, Prescription, PrescriptionInput, Department, Doctor, Leave, Page, Patient, PatientInput,
   PatientListItem, QueueDoctor, Session, Slots, Staff, TimelineEntry,
 } from "./types";
 
@@ -72,4 +72,31 @@ export const catalog = {
   icd: (q: string) => api<{ items: IcdItem[] }>("/catalog/icd", { query: { q } }),
   medicines: (q: string) => api<{ items: Medicine[] }>("/catalog/medicines", { query: { q } }),
   labTests: () => api<{ items: LabTest[] }>("/lab-tests"),
+};
+
+export const invoices = {
+  list: (q: { status?: InvoiceStatus; cursor?: string | null; limit?: number }) =>
+    api<Page<InvoiceRow>>("/invoices", { query: { status: q.status, cursor: q.cursor ?? undefined, limit: q.limit ?? 25 } }),
+  get: (id: string) => api<Invoice>(`/invoices/${id}`),
+  pay: (id: string, body: { amount: string; method: PaymentMethod; reference?: string }) =>
+    api<Invoice>(`/invoices/${id}/payments`, { method: "POST", body }),
+  pdfUrl: (id: string) => `${API_URL}/api/v1/invoices/${id}/pdf`,
+};
+
+export interface AnalyticsQuery { from: string; to: string; doctorId?: string | undefined }
+const aq = (q: AnalyticsQuery) => ({ from: q.from, to: q.to, doctorId: q.doctorId });
+export const analytics = {
+  kpis: (q: AnalyticsQuery) => api<Kpis>("/analytics/kpis", { query: aq(q) }),
+  revenueTrend: (q: AnalyticsQuery) => api<{ points: RevenuePoint[]; previous: RevenuePoint[] }>("/analytics/revenue-trend", { query: aq(q) }),
+  doctorLoad: (q: AnalyticsQuery) => api<{ rows: DoctorLoadRow[] }>("/analytics/doctor-load", { query: aq(q) }),
+  heatmap: (q: AnalyticsQuery) => api<{ cells: HeatCellData[] }>("/analytics/no-show-heatmap", { query: aq(q) }),
+  topDiagnoses: (q: AnalyticsQuery) => api<{ rows: DiagnosisRow[] }>("/analytics/top-diagnoses", { query: aq(q) }),
+  beds: () => api<{ wards: WardRow[] }>("/analytics/bed-occupancy"),
+  outstanding: () => api<{ rows: OutstandingRow[] }>("/analytics/outstanding"),
+  csvUrl: (report: "revenue" | "doctor-load" | "diagnoses" | "outstanding", q: AnalyticsQuery) => {
+    const u = new URL(`${API_URL}/api/v1/analytics/export.csv`);
+    u.searchParams.set("report", report); u.searchParams.set("from", q.from); u.searchParams.set("to", q.to);
+    if (q.doctorId) u.searchParams.set("doctorId", q.doctorId);
+    return u.toString();
+  },
 };

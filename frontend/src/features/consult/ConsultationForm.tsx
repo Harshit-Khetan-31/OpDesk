@@ -22,7 +22,7 @@ interface RxRow { medicineId: string; medicine: string; dose: string; frequency:
 const num = (s: string) => (s.trim() === "" ? null : Number(s));
 
 /** The register page of a visit. `canWrite` is true only for the visit's doctor while the patient is in consultation. */
-export function ConsultationForm({ view, canWrite, onCompleted }: { view: ConsultationView; canWrite: boolean; onCompleted: (r: { invoiceNo: string; total: string }) => void }) {
+export function ConsultationForm({ view, canWrite, onCompleted }: { view: ConsultationView; canWrite: boolean; onCompleted: (r: { invoiceId: string; invoiceNo: string; total: string }) => void }) {
   const qc = useQueryClient();
   const c = view.consultation;
   const v = c?.vitals;
@@ -82,7 +82,7 @@ export function ConsultationForm({ view, canWrite, onCompleted }: { view: Consul
       const id = await persist();
       if (kind === "complete") {
         const r = await consultations.complete(id);
-        onCompleted({ invoiceNo: r.invoiceNo, total: r.total });
+        onCompleted({ invoiceId: r.invoiceId, invoiceNo: r.invoiceNo, total: r.total });
         toast.success(`Visit completed · ${r.invoiceNo}`);
       } else toast.success("Consultation saved");
       await qc.invalidateQueries({ queryKey: ["consultation", aid] });

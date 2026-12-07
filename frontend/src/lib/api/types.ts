@@ -110,3 +110,35 @@ export interface PrescriptionInput {
 export interface IcdItem { code: string; title: string }
 export interface Medicine { id: string; genericName: string; brandName: string; form: string; strength: string }
 export interface LabTest { id: string; code: string; name: string; price: string; sampleType: string | null; unit: string | null; referenceRange: string | null; turnaroundHours: number | null }
+
+// ---- Billing
+export type InvoiceStatus = "draft" | "issued" | "partially_paid" | "paid" | "void";
+export type PaymentMethod = "cash" | "upi" | "card" | "insurance";
+export interface InvoiceRow {
+  id: string; invoiceNo: string; status: InvoiceStatus; patient: { id: string; fullName: string; mrn: string };
+  total: string; amountPaid: string; amountDue: string; issuedAt: string | null; createdAt: string;
+}
+export interface Invoice {
+  id: string; invoiceNo: string; status: InvoiceStatus; patient: { id: string; fullName: string; mrn: string };
+  appointmentId: string | null; admissionId: string | null;
+  items: { lineNo: number; itemType: string; description: string; quantity: string; unitPrice: string; amount: string }[];
+  subtotal: string; discount: string; tax: string; total: string; amountPaid: string; amountDue: string;
+  payments: { id: string; amount: string; method: PaymentMethod; reference: string | null; paidAt: string; receivedBy: string }[];
+  issuedAt: string | null; createdAt: string; notes: string | null;
+}
+
+// ---- Analytics (owner, admin)
+export interface Period { from: string; to: string }
+export interface Kpis {
+  period: Period; previous: Period; revenue: string; revenuePrev: string; visits: number; visitsPrev: number;
+  noShowRate: number | null; noShowRatePrev: number | null; avgWaitMinutes: number | null; bedOccupancy: number | null;
+}
+export interface RevenuePoint { date: string; invoiced: string; collected: string }
+export interface DoctorLoadRow {
+  doctorId: string; name: string; department: string; booked: number; completed: number; noShows: number;
+  avgConsultMinutes: number | null; avgWaitMinutes: number | null;
+}
+export interface HeatCellData { weekday: number; hour: number; rate: number; total: number; noShows: number }
+export interface DiagnosisRow { icdCode: string; title: string; count: number; rank: number }
+export interface WardRow { wardId: string; name: string; wardType: string; beds: number; occupied: number; free: number; rate: number }
+export interface OutstandingRow { invoiceId: string; invoiceNo: string; patientName: string; mrn: string; status: string; due: string; daysOverdue: number }

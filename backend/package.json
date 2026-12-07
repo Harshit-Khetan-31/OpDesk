@@ -16,6 +16,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@types/pdfkit": "^0.17.7",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",

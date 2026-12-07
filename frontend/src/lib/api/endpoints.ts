@@ -100,3 +100,27 @@ export const analytics = {
     return u.toString();
   },
 };
+
+export interface DbmsOverview {
+  tables: { name: string; rows: number }[]; views: { name: string; sql: string }[];
+  triggers: { name: string; table: string; sql: string }[]; functions: { name: string; sql: string }[];
+  indexes: { name: string; table: string; sql: string }[];
+}
+export const dbms = {
+  overview: () => api<DbmsOverview>("/dbms/overview"),
+  concurrency: () => api<{ attempts: number; succeeded: number; rejected: number; errors: Record<string, number>; slot: { doctor: string; start: string }; cleanedUp: boolean }>("/dbms/demo/concurrency", { method: "POST" }),
+  rollback: () => api<{ before: Cnt; afterFailedAttempt: Cnt; insideSuccessfulAttempt: Cnt; after: Cnt; failure: { code: string; message: string } | null; rolledBack: boolean }>("/dbms/demo/rollback", { method: "POST" }),
+  explain: (queryId: "day-list" | "payments-range") => api<{ queryId: string; sql: string; planBefore: string[]; planAfter: string[]; msBefore: number; msAfter: number }>("/dbms/demo/explain", { method: "POST", body: { queryId } }),
+  rls: () => api<{ rows: { context: string; patients: number; appointments: number }[] }>("/dbms/demo/rls", { method: "POST" }),
+};
+interface Cnt { openAdmissions: number; invoices: number }
+
+export interface AskAnswer {
+  sql: string; columns: { name: string; type: string }[]; rows: (string | number | boolean | null)[][];
+  chart: { kind: "line" | "bar" | "table" | "number"; x?: string; y?: string }; summary: string; mode: "mock" | "live";
+}
+export const ask = {
+  ask: (question: string) => api<AskAnswer>("/ask", { method: "POST", body: { question } }),
+  suggestions: () => api<{ items: string[] }>("/ask/suggestions"),
+  history: () => api<{ items: { id: string; question: string; status: string; rowCount: number | null; createdAt: string }[] }>("/ask/history"),
+};

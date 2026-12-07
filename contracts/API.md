@@ -25,6 +25,7 @@
 | 409 | `already_serving` / `queue_empty` | call-next while the doctor has a patient in consultation / with nobody checked in |
 | 409 | `overpayment` / `invoice_not_payable` / `invoice_locked` / `invoice_exists` | billing rules (payment and invoice triggers / functions) |
 | 409 | `doctor_on_leave` / `already_discharged` / `slug_taken` | other business rules raised by the database |
+| 400 | `rejected` | an Ask OPDesk question or its SQL was refused (reason given) |
 | 429 | `rate_limited` | login / AI limits |
 | 500 | `internal` | anything else (no details leaked) |
 
@@ -233,22 +234,27 @@ Definitions:
 ## Ask OPDesk (`owner`, `admin`)
 | Method | Path | Notes | Status |
 |---|---|---|---|
-| POST | `/ask` | `{ question }` → `{ sql, columns: [{ name, type }], rows: [[...]], chart: { kind: "line"|"bar"|"table"|"number", x?, y? }, summary }` · 400 `rejected` with a reason · 429 | planned |
-| GET | `/ask/history` | last 20 questions for this user | planned |
-| GET | `/ask/suggestions` | 6 starter questions | planned |
+| POST | `/ask` | `{ question }` (3–300 chars) → `200 { sql, columns: [{ name, type }], rows: [[...]], chart: { kind: "line"\|"bar"\|"table"\|"number", x?, y? }, summary, mode: "mock"\|"live" }` · `400 rejected` with a plain reason · `429 rate_limited` (20 questions per 10 minutes per user) | implemented (T7.1) |
+| GET | `/ask/history` | → `{ items: [{ id, question, status, rowCount, createdAt }] }` the signed-in user's last 20 | implemented (T7.1) |
+| GET | `/ask/suggestions` | → `{ items: string[] }` 6 starter questions | implemented (T7.1) |
+
+Rules:
+- The question becomes ONE read-only SELECT over the `ai_*` views, which carry no names, phones or addresses. The server checks the SQL itself before it runs (one statement, SELECT / WITH only, only `ai_*` relations, no comments, no functions that read files or settings, `LIMIT` ≤ 500, added when missing) and then runs it as the database role `opdesk_ai` (read-only, `ai_*` views only, 3-second statement timeout, 500-row limit) inside a transaction that is always rolled back. A statement that fails the check is `400 rejected` and is never run. Every question and the SQL written for it is logged in `ai_query_log` with the outcome.
+- `AI_MODE=mock` (default) answers the 6 suggested questions and a few close variants with prepared SQL and needs no key; any other question is `400 rejected` ("In demo mode I can answer the suggested questions"). `AI_MODE=live` sends the question to the model named in `ANTHROPIC_MODEL` with the view schemas; the SQL it returns goes through the same check.
+- `summary` is a one-sentence plain description built from the returned rows. `chart.kind`: one date column + numbers → `line`; one text column + numbers → `bar`; a single number → `number`; anything else → `table`.
 
 ## Patient portal (`patient`)
 `GET /portal/me` · `GET /portal/appointments` · `POST /portal/appointments` (same rules as staff booking, source=`online`) · `GET /portal/prescriptions` · `GET /portal/invoices` · `GET /portal/invoices/:id/pdf`. Each returns only the logged-in patient's rows (RLS + `patients.user_id` check).
 
 ## Audit and DBMS demo
-| Method | Path | Roles | Notes |
+Owner only, and only when the server runs with `DEMO_MODE=true` (otherwise `403 forbidden` "Demos are turned off"). A demo runs one at a time (`409 conflict` if another is running). Every demo works on the signed-in clinic's own data through the normal app role, so row-level security applies.
+| Method | Path | Notes | Status |
 |---|---|---|---|
-| GET | `/audit?table=&from=&to=` | owner | audit log list |
-| GET | `/dbms/overview` | owner (+`DEMO_MODE`) | table row counts, view list, index list |
-| POST | `/dbms/demo/concurrency` | owner + `DEMO_MODE` | fires N parallel bookings for one slot → `{ attempts, succeeded, rejected, errors: ["23P01", ...] }` |
-| POST | `/dbms/demo/rollback` | owner + `DEMO_MODE` | runs the failing discharge → `{ before, after, rolledBack: true }` |
-| POST | `/dbms/demo/explain` | owner + `DEMO_MODE` | `{ queryId }` from an allowlist → `{ planBefore, planAfter, msBefore, msAfter }` |
-| POST | `/dbms/demo/rls` | owner + `DEMO_MODE` | same query under two tenant contexts → counts |
+| GET | `/dbms/overview` | → `{ tables: [{ name, rows }], views: [{ name, sql }], triggers: [{ name, table, sql }], functions: [{ name, sql }], indexes: [{ name, table, sql }] }`; `rows` counts the signed-in clinic's rows (shared catalogs: all rows) | implemented (T6.2) |
+| POST | `/dbms/demo/concurrency` | 20 parallel bookings of ONE future slot → `{ attempts, succeeded, rejected, errors: { slot_taken: 19 }, slot: { doctor, start }, cleanedUp }`. The single booking that wins is cancelled afterwards (cancelled visits free their slot), so exactly one cancelled row "DBMS demo" remains | implemented (T6.2) |
+| POST | `/dbms/demo/rollback` | a discharge that fails, then one that succeeds, both rolled back → `{ before, afterFailedAttempt, insideSuccessfulAttempt, after, failure: { code, message }, rolledBack: true }` (each of `before` / … is `{ openAdmissions, invoices }`) | implemented (T6.2) |
+| POST | `/dbms/demo/explain` | `{ queryId: "day-list" \| "payments-range" }` → `{ queryId, sql, planBefore, planAfter, msBefore, msAfter }` (before = index scans switched off for the transaction, after = normal planning) | implemented (T6.2) |
+| POST | `/dbms/demo/rls` | the same counts under several tenant contexts → `{ rows: [{ context, patients, appointments }] }` | implemented (T6.2) |
 
 ## Health
 `GET /health` → `200 { ok: true, db: "up", version }` · `503 { ok: false, db: "down", version }` when `select 1` fails (public, outside `/api/v1`). Every response carries an `X-Request-Id` header. · implemented (T0.3)
@@ -264,3 +270,5 @@ Any unknown path → `404 { error: { code: "not_found", message } }`; malformed 
 - T2.7: Consultations, prescriptions, lab orders, completion with the OPD invoice, catalogs and the lab worklist: shapes, rules and the `consultation_not_open` code.
 - T2.9: Billing: list, detail, add line, issue, pay, PDF; amounts summed by the database; roles owner/admin/receptionist; `invoice_empty`.
 - T2.10: Analytics: exact definitions, previous-period rule, which filters apply, CSV rules.
+- T6.2: DBMS overview and four live demos (owner + DEMO_MODE).
+- T7.1: Ask OPDesk: guarded SQL over ai_* views, mock and live mode, history, suggestions, `rejected`.

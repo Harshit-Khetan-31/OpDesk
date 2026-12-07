@@ -82,7 +82,7 @@
   - ✔ API tests incl. admitting to an occupied bed → 409, and discharge creating an invoice with bed-days × rate.
 - [x] **T2.9** Billing: invoices, payments, PDF  ·  needs: T2.7  ·  prompt: `prompts/T2.9.md`
   - ✔ API tests; open a generated PDF and describe it (or render page 1 to PNG and look at it).
-- [ ] **T2.10** Analytics endpoints over views  ·  needs: T1.9, T2.2  ·  prompt: `prompts/T2.10.md`
+- [x] **T2.10** Analytics endpoints over views  ·  needs: T1.9, T2.2  ·  prompt: `prompts/T2.10.md`
   - ✔ API tests that check numbers against a hand-computed fixture (small dataset with known answers).
 - [ ] **T2.11** Contract sweep and API test pass  ·  needs: T2.6, T2.8, T2.9, T2.10  ·  prompt: `prompts/T2.11.md`
   - ✔ The reviewer agent reports no contract drift; the full backend test suite passes (paste the summary).
@@ -122,7 +122,7 @@
 
 ## Phase 5: Analytics dashboard (Days 19–21)
 
-- [ ] **T5.1** Owner analytics dashboard  ·  needs: T2.10, T3.2  ·  prompt: `prompts/T5.1.md`
+- [ ] **T5.1** _(built 2026-12-07: dashboard on real data, 3 figures match SQL; /ui-check and design-critic not run)_ Owner analytics dashboard  ·  needs: T2.10, T3.2  ·  prompt: `prompts/T5.1.md`
   - ✔ Numbers match a direct SQL query on 3 spot checks (paste them).
   - ✔ /ui-check /app/dashboard passes.
 - [ ] ✂ **T5.2** Drill-downs and CSV export  ·  needs: T5.1  ·  prompt: `prompts/T5.2.md`
@@ -130,16 +130,16 @@
 
 ## Phase 6: DBMS showcase ("Under the hood") (Days 21–22)
 
-- [ ] **T6.1** /dbms "Under the hood" page: static sections  ·  needs: T5.1, T1.12  ·  prompt: `prompts/T6.1.md`
+- [ ] **T6.1** _(built 2026-12-07: all sections incl. live data; design-critic not run)_ /dbms "Under the hood" page: static sections  ·  needs: T5.1, T1.12  ·  prompt: `prompts/T6.1.md`
   - ✔ An examiner could follow the page without the report.
-- [ ] **T6.2** Live DBMS demos  ·  needs: T6.1  ·  prompt: `prompts/T6.2.md`
+- [x] **T6.2** Live DBMS demos  ·  needs: T6.1  ·  prompt: `prompts/T6.2.md`
   - ✔ Each demo works 3 times in a row and leaves the database unchanged (verify the counts).
 
 ## Phase 7: Ask OPDesk (AI) and reminders (Days 23–25)
 
-- [ ] **T7.1** Ask OPDesk backend (NL → SQL, guarded)  ·  needs: T1.9, T2.2  ·  prompt: `prompts/T7.1.md`
+- [ ] **T7.1** _(done in mock mode with 30+ guard tests; live mode written but never run, needs ANTHROPIC_API_KEY; security-reviewer and red-teamer not run)_ Ask OPDesk backend (NL → SQL, guarded)  ·  needs: T1.9, T2.2  ·  prompt: `prompts/T7.1.md`
   - ✔ 10 question tests in mock mode; 10 injection attempts rejected (see red-teamer); in live mode (if the key exists) 6 suggested questions give correct answers checked against SQL.
-- [ ] **T7.2** Ask OPDesk UI  ·  needs: T7.1, T3.2  ·  prompt: `prompts/T7.2.md`
+- [ ] **T7.2** _(page built at /app/ask; design-critic not run)_ Ask OPDesk UI  ·  needs: T7.1, T3.2  ·  prompt: `prompts/T7.2.md`
   - ✔ /ui-check /app/ask passes; the SQL shown matches what ran.
 - [ ] ✂ **T7.3** Appointment reminders ⭐  ·  needs: T2.5  ·  prompt: `prompts/T7.3.md`
   - ✔ In mock mode, the notifications for tomorrow's appointments move from queued to sent.

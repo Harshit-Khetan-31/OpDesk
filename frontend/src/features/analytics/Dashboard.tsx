@@ -27,7 +27,7 @@ function Delta({ now, before, invert, unit = "", fmt }: { now: number | null; be
 
 function Panel<T>({ title, sub, q, children, action }: { title: string; sub?: string; q: { isPending: boolean; isError: boolean; error: unknown; refetch: () => void; data: T | undefined }; children: (d: T) => React.ReactNode; action?: React.ReactNode }) {
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader title={title} sub={sub} action={action} />
       {q.isPending ? <Skeleton className="h-40 w-full" /> : q.isError ? <ErrorState title={`Couldn't load ${title.toLowerCase()}`} error={q.error} onRetry={q.refetch} className="py-8" /> : children(q.data as T)}
     </Card>

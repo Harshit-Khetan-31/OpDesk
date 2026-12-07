@@ -3,6 +3,7 @@ import {
   CalendarCheck,
   CalendarPlus,
   ChartLineUp,
+  ChatTeardropText,
   House,
   List,
   Receipt,
@@ -32,6 +33,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { href: "/app", label: "Today", icon: <House size={18} aria-hidden />, roles: ["owner", "admin", "receptionist", "doctor"], exact: true },
   { href: "/app/dashboard", label: "Dashboard", icon: <ChartLineUp size={18} aria-hidden />, roles: ["owner", "admin"] },
+  { href: "/app/ask", label: "Ask OPDesk", icon: <ChatTeardropText size={18} aria-hidden />, roles: ["owner", "admin"] },
   { href: "/app/appointments", label: "Appointments", icon: <CalendarCheck size={18} aria-hidden />, roles: ["owner", "admin", "receptionist", "doctor"] },
   { href: "/app/book", label: "Book a visit", icon: <CalendarPlus size={18} aria-hidden />, roles: ["owner", "admin", "receptionist"] },
   { href: "/app/billing", label: "Billing", icon: <Receipt size={18} aria-hidden />, roles: ["owner", "admin", "receptionist"] },

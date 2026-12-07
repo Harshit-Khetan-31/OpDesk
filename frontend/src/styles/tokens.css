@@ -42,6 +42,7 @@
   --oxblood-wash: #F1D9D6;
 
   --on-clay:      #FBF8F2;  /* text on clay buttons */
+  --scrim:        #1D2622;  /* modal backdrop: dark in both themes */
   --focus:        #B04E26;
 
   /* charts: categorical (in this order) */
@@ -92,6 +93,7 @@
   --oxblood-wash: #3A1E1B;
 
   --on-clay:      #141917;
+  --scrim:        #000000;
   --focus:        #DB7B50;
 
   --chart-1: #86AABB;
@@ -140,6 +142,7 @@
   --color-oxblood: var(--oxblood);
   --color-oxblood-wash: var(--oxblood-wash);
   --color-on-clay: var(--on-clay);
+  --color-scrim: var(--scrim);
   --color-focus: var(--focus);
 
   /* Fonts: the variables are set by next/font in src/app/layout.tsx */
@@ -226,4 +229,27 @@
     border-radius: var(--radius-sm);
   }
   @keyframes opdesk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+  /* Native <select> chevron (ink-3 stroke; the dark palette swaps the stroke colour) */
+  .select-chevron {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M3 4.5l3 3 3-3' fill='none' stroke='%236B746E' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-position: right 10px center;
+  }
+  .dark .select-chevron {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M3 4.5l3 3 3-3' fill='none' stroke='%238A918A' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  }
+  /* Double ledger rule (landing sections, record footers): two hairlines 3px apart */
+  .rule-double {
+    height: 4px;
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  /* Faint register grid behind the landing hero */
+  .register-grid {
+    background-image:
+      linear-gradient(to bottom, color-mix(in srgb, var(--rule) 55%, transparent) 1px, transparent 1px);
+    background-size: 100% 28px;
+  }
+  @keyframes opdesk-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes opdesk-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.98); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 }

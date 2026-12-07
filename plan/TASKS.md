@@ -93,20 +93,20 @@
   - ✔ Moodboard with screenshots of the reference sites and what to borrow from each.
   - ✔ `.claude/skills/opdesk-design/SKILL.md` updated with the two-zone rules, 3D/motion rules, performance budget and reduced-motion fallback.
   - ✔ The user approves a clickable prototype of the landing hero before T3.1 starts.
-- [ ] **T3.1** UI primitives and the /dev/ui gallery  ·  needs: T0.4, T3.0  ·  prompt: `prompts/T3.1.md`
+- [ ] **T3.1** _(partly done 2026-12-07: Button, Field, Badge, Card, Table, Dialog, States, Ticket, Seal exist and are used by every page; the /dev/ui gallery and Tabs/Sheet/Toast wrappers are not built)_ UI primitives and the /dev/ui gallery  ·  needs: T0.4, T3.0  ·  prompt: `prompts/T3.1.md`
   - ✔ /dev/ui renders with no console errors; the guard hook reports nothing; the design-critic finds no blockers.
 - [ ] **T3.2** Motion presets and chart components  ·  needs: T3.1  ·  prompt: `prompts/T3.2.md`
   - ✔ /dev/ui shows all charts in both themes; toggling OS reduced-motion removes the animations.
-- [ ] **T3.3** API client, auth pages, app shell  ·  needs: T3.1, T2.2  ·  prompt: `prompts/T3.3.md`
+- [x] **T3.3** API client, auth pages, app shell  ·  needs: T3.1, T2.2  ·  prompt: `prompts/T3.3.md`
   - ✔ Log in as each seed role and see the correct nav; logout works; `/app` without a session redirects to /login.
 
 ## Phase 4: Core product flows (Days 13–19)
 
-- [ ] **T4.1** Patients list and profile  ·  needs: T3.3, T2.4  ·  prompt: `prompts/T4.1.md`
+- [x] **T4.1** Patients list and profile  ·  needs: T3.3, T2.4  ·  prompt: `prompts/T4.1.md`
   - ✔ /ui-check /app/patients and a profile page pass.
-- [ ] **T4.2** Booking flow  ·  needs: T4.1, T2.5  ·  prompt: `prompts/T4.2.md`
+- [x] **T4.2** Booking flow  ·  needs: T4.1, T2.5  ·  prompt: `prompts/T4.2.md`
   - ✔ A booking works end to end; a forced race shows the friendly conflict message.
-- [ ] **T4.3** Reception queue and TV queue board  ·  needs: T4.2, T2.6  ·  prompt: `prompts/T4.3.md`
+- [ ] **T4.3** _(partly done 2026-12-07: `/app` Today lanes with check-in / call-in / complete, refreshed by polling GET /appointments every 5 s; the SSE stream (T2.6), the TV board and the 1 s two-window proof are not done)_ Reception queue and TV queue board  ·  needs: T4.2, T2.6  ·  prompt: `prompts/T4.3.md`
   - ✔ With two browser windows, an action in one shows up in the other within 1s.
   - ✔ /ui-check passes for both routes.
 - [ ] **T4.4** Doctor consultation screen  ·  needs: T4.3, T2.7  ·  prompt: `prompts/T4.4.md`

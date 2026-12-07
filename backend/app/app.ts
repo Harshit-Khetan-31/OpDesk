@@ -10,6 +10,7 @@ import { logger } from './lib/logger.js';
 import { API_VERSION } from './lib/version.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestId } from './middleware/requestId.js';
+import { appointmentsRouter } from './routes/appointments.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { patientsRouter } from './routes/patients.routes.js';
 import { setupRouter } from './routes/setup.routes.js';
@@ -47,6 +48,7 @@ export function createApp() {
   app.use('/api/v1/auth', authRouter());
   app.use('/api/v1', setupRouter()); // /staff, /departments, /doctors
   app.use('/api/v1', patientsRouter()); // /patients
+  app.use('/api/v1', appointmentsRouter()); // /appointments
 
   // Unknown route → 404, then every error → { error: { code, message, fields? } } (contracts/API.md "Errors").
   app.use(notFoundHandler);

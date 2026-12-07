@@ -1,31 +1,36 @@
 {
-  "request": {
-    "method": "POST",
-    "path": "/api/v1/appointments",
+  "request": "POST /api/v1/appointments (receptionist session) { \"patientId\": \"6001\", \"doctorId\": \"12\", \"slotStart\": \"2026-12-10T19:30:00+05:30\", \"source\": \"phone\", \"reason\": \"Fever for 3 days\" }",
+  "response": {
+    "status": 201,
     "body": {
-      "patientId": "214",
-      "doctorId": "12",
-      "slotStart": "2026-12-02T10:30:00+05:30",
+      "id": "43436",
+      "patient": { "id": "6001", "fullName": "Ananya Kulkarni", "mrn": "OPD-002601" },
+      "doctor": { "id": "12", "fullName": "Dr. Dhanpati Bandopadhyay", "room": "Room 8" },
+      "slotStart": "2026-12-10T14:00:00.000Z",
+      "slotEnd": "2026-12-10T14:10:00.000Z",
+      "visitDate": "2026-12-10",
+      "tokenNo": 1,
+      "status": "booked",
       "source": "phone",
-      "reason": "Fever for 3 days"
+      "reason": "Fever for 3 days",
+      "checkedInAt": null,
+      "calledAt": null,
+      "completedAt": null,
+      "cancelledAt": null
     }
   },
-  "response_201": {
-    "id": "8812",
-    "patient": { "id": "214", "fullName": "Ananya Kulkarni", "mrn": "OPD-000214" },
-    "doctor": { "id": "12", "fullName": "Dr. Kavya Mehta", "room": "Room 2" },
-    "slotStart": "2026-12-02T10:30:00+05:30",
-    "slotEnd": "2026-12-02T10:45:00+05:30",
-    "visitDate": "2026-12-02",
-    "tokenNo": 14,
-    "status": "booked",
-    "source": "phone",
-    "reason": "Fever for 3 days",
-    "checkedInAt": null,
-    "calledAt": null,
-    "completedAt": null
+  "alsoSee": {
+    "POST /api/v1/appointments/43436/status { \"status\": \"checked_in\" } → 200": { "status": "checked_in", "checkedInAt": "2026-12-04T18:58:17.113Z", "calledAt": null },
+    "GET /api/v1/appointments?date=2026-12-10&doctorId=12&status=booked,in_consultation": "{ items: Appointment[] } ordered by doctor name, then token"
   },
-  "response_409": {
-    "error": { "code": "slot_taken", "message": "That slot was just taken. Pick another time.", "fields": { "slotStart": "taken" } }
-  }
+  "notes": "Seeded data (fake). Times come back as UTC ISO strings (14:00Z = 19:30 IST); send slotStart with its offset. 20 parallel bookings of one slot → 1 × 201 and 19 × 409 slot_taken.",
+  "errors": [
+    { "status": 409, "body": { "error": { "code": "slot_taken", "message": "That slot was just taken." } } },
+    { "status": 409, "body": { "error": { "code": "invalid_transition", "message": "Booked -> completed is not allowed." } } },
+    { "status": 400, "body": { "error": { "code": "slot_misaligned", "message": "Slots for this doctor are 10 minutes long." } } },
+    { "status": 400, "body": { "error": { "code": "outside_schedule", "message": "The doctor does not see patients at 23:00:00 on 2026-12-10." } } },
+    { "status": 400, "body": { "error": { "code": "slot_in_past", "message": "2026-12-01 10:00:00+05:30 is in the past." } } },
+    { "status": 403, "body": { "error": { "code": "forbidden", "message": "You can only book for yourself." } }, "when": "a patient session sends another patientId" },
+    { "status": 404, "body": { "error": { "code": "not_found", "message": "Doctor 999999 does not exist in this clinic." } } }
+  ]
 }

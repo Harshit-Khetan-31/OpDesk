@@ -26,6 +26,8 @@ describe('SQLSTATE mapping', () => {
     ['22003', {}, 400, 'invalid'],
     ['22007', {}, 400, 'invalid'],
     ['22008', {}, 400, 'invalid'],
+    ['22021', {}, 400, 'invalid'],
+    ['22P05', {}, 400, 'invalid'],
     ['40001', {}, 409, 'conflict'],
     ['40P01', {}, 409, 'conflict'],
     ['55P03', {}, 409, 'conflict'],

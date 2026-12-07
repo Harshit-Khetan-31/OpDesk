@@ -71,7 +71,7 @@
   - ✔ `GET /doctors/:id/slots` marks booked slots unavailable (verified against seed data).
 - [x] **T2.4** Patients: CRUD, search, timeline  ·  needs: T2.3  ·  prompt: `prompts/T2.4.md`
   - ✔ API tests; a search for "ananya kulkrni" (typo) finds "Ananya Kulkarni".
-- [ ] **T2.5** Appointments and status transitions  ·  needs: T2.4  ·  prompt: `prompts/T2.5.md`
+- [x] **T2.5** Appointments and status transitions  ·  needs: T2.4  ·  prompt: `prompts/T2.5.md`
   - ✔ API tests incl. a 20-parallel-request race → 1×201 and 19×409.
 - [ ] **T2.6** Live queue: today view, call-next, SSE stream  ·  needs: T2.5  ·  prompt: `prompts/T2.6.md`
   - ✔ A manual demo: curl the stream in one terminal, check in a patient in another, and see the event (paste both outputs).
@@ -163,4 +163,9 @@
 
 ## Proposed (needs user approval)
 
-- [ ] **P-1** Reject NUL bytes in API text input (found in T2.4, not yet reproduced): a `\u0000` inside any JSON string passes zod, and Postgres refuses it with SQLSTATE 22021, which `app/lib/errors.ts` does not map, so it is expected to give a 500 instead of a 400. Fix: map 22021 → 400 `invalid` (or a zod refinement in `lib/schemas.ts`), plus a test.
+- [x] **P-1** NUL character in API text → 500 (found in T2.4, confirmed by the T2.5 red team: `reason` with `\u0000` and `GET /patients?q=ab%00cd`). Fixed in T2.5: SQLSTATE 22021 / 22P05 → 400 `invalid` in `app/lib/errors.ts` + unit cases; both requests re-tried → 400.
+- [ ] **P-2** Check-in only on the visit day (found in T2.5): `set_appointment_status` lets reception move a `booked` appointment for a future date to `checked_in` (tried on dev: a 2026-12-10 visit checked in on 2026-12-05), which would put it in today's queue logic (red team F2: also `in_consultation` days early). Fix: a new migration that replaces the function with a rule "checked_in / in_consultation only when visit_date = today in the clinic timezone" (`not_today:` → 409), contract line, test.
+- [ ] **P-3** No way back from a wrong "call" (T2.5 red team F3): `in_consultation` can only go to `completed` (billable). Options: allow `in_consultation → cancelled`, or an "undo call" back to `checked_in`. Contract first, then a migration replacing `set_appointment_status`. Dev DB: appointment 43470 (2026-12-10) was left `in_consultation` by the red team; it goes away on the next re-seed.
+- [ ] **P-4** Booking limits (T2.5 red team F4, F5): one patient may hold overlapping appointments with different doctors, a patient login may book any number of online slots, and slots can be booked in year 9999. Options: a per-patient exclusion constraint on live slots, a cap on future live bookings for the patient role (e.g. 3) and/or a rate limit on `POST /appointments` for patients, and a booking horizon (e.g. 90 days) in `book_appointment` with a new error code.
+- [ ] **P-5** Logout does not revoke the JWT (T2.5 red team F6, from T2.2): a copied token works for 7 days after logout. Option: `users.tokens_valid_after` checked in `requireAuth` (it already re-reads the user row), bumped on logout; note it in docs/THREAT-MODEL.md.
+- [ ] **P-6** A deactivated doctor can still be booked (T2.5 red team F7, code review): `book_appointment` never checks `users.is_active`. Fix in a new migration (404 or a business code), with a test.

@@ -27,7 +27,7 @@
 
 How database errors become API errors (backend `app/lib/errors.ts`, implemented T2.1):
 - Business rules are raised in SQL as `raise exception '<code>: <message>'` (SQLSTATE `P0001`); `<code>` becomes `error.code` and `<message>` the message.
-- SQLSTATE `23505` → 409 `conflict` · `23P01` → 409 `slot_taken` (on `appointments_no_overlap_excl`; other exclusion constraints → `conflict`) · `23503` → 404 `not_found` (insert/update) or 409 `conflict` (delete of a referenced row) · `23514`, `23502`, `22P02`, `22003`, `22007`, `22008` → 400 `invalid` · `42501` from a row-level security policy → 404 `not_found` · `40001`, `40P01`, `55P03` → 409 `conflict` · anything else → 500 `internal`.
+- SQLSTATE `23505` → 409 `conflict` · `23P01` → 409 `slot_taken` (on `appointments_no_overlap_excl`; other exclusion constraints → `conflict`) · `23503` → 404 `not_found` (insert/update) or 409 `conflict` (delete of a referenced row) · `23514`, `23502`, `22P02`, `22003`, `22007`, `22008`, `22021` (e.g. a NUL character in text), `22P05` → 400 `invalid` · `42501` from a row-level security policy → 404 `not_found` · `40001`, `40P01`, `55P03` → 409 `conflict` · anything else → 500 `internal`.
 - Every response carries an `X-Request-Id` header (a client-sent UUID is kept, anything else is replaced); quote it when reporting a problem.
 
 Roles: `owner`, `admin`, `receptionist`, `doctor`, `patient`. "staff" = owner, admin, receptionist, doctor.
@@ -118,14 +118,22 @@ Rules:
 ## Appointments and queue
 | Method | Path | Roles | Notes | Status |
 |---|---|---|---|---|
-| GET | `/appointments?date=&doctorId=&status=` | staff | day list | planned |
-| POST | `/appointments` | staff, patient | `{ patientId, doctorId, slotStart, source, reason? }` → `201 Appointment` · 409 `slot_taken` | planned |
-| POST | `/appointments/:id/status` | staff | `{ status }`, legal transitions only, else 409 `invalid_transition` | planned |
+| GET | `/appointments?date=&doctorId=&status=` | staff | day list → `{ items: Appointment[] }` ordered by doctor name, then token (not paginated: one day). `date` defaults to today in the clinic's timezone; `status` may repeat or be comma-separated (`status=booked,checked_in`) | implemented (T2.5) |
+| POST | `/appointments` | staff, patient | `{ patientId, doctorId, slotStart, source, reason? }` → `201 Appointment` · 400 `slot_in_past` / `slot_misaligned` / `outside_schedule` · 404 doctor or patient · 409 `slot_taken` / `doctor_on_leave` | implemented (T2.5) |
+| POST | `/appointments/:id/status` | owner, admin, receptionist, doctor | `{ status }` → `200 Appointment`; legal transitions only, else 409 `invalid_transition` | implemented (T2.5) |
 | GET | `/queue/today?doctorId=` | staff | `{ doctors: [{ doctorId, name, room, nowServing: Token|null, waiting: Token[], avgWaitMinutes }] }` | planned |
 | POST | `/queue/:doctorId/call-next` | receptionist, doctor | sets the next checked-in → `in_consultation` | planned |
 | GET | `/queue/stream` | staff | **SSE**: `event: queue` `data: { appointmentId, doctorId, status, tokenNo }` | planned |
 
-`Appointment = { id, patient: { id, fullName, mrn }, doctor: { id, fullName, room }, slotStart, slotEnd, visitDate, tokenNo, status, source, reason, checkedInAt, calledAt, completedAt }`
+`Appointment = { id, patient: { id, fullName, mrn }, doctor: { id, fullName, room }, slotStart, slotEnd, visitDate, tokenNo, status, source, reason, checkedInAt, calledAt, completedAt, cancelledAt }` (example: `contracts/examples/appointments.create.json`). `room` and `reason` may be null; the `…At` times are null until that step happens.
+
+Rules (appointments):
+- Booking runs the database function `book_appointment`: the doctor and patient must be in the session's clinic, `slotStart` (ISO 8601 with offset) must be in the future, inside one of the doctor's schedule blocks for that weekday (clinic timezone), on a slot boundary (`slotMinutes` steps from the block start, whole minutes), and not on a leave day. `slotEnd` = `slotStart` + the doctor's `slotMinutes`. The token is the next number for that doctor that day.
+- Two bookings for an overlapping slot of the same doctor: exactly one succeeds, the others get `409 slot_taken` (the doctor row is locked during booking and the exclusion constraint `appointments_no_overlap_excl` decides). A `cancelled` or `no_show` appointment frees its slot.
+- `source`: `walk_in | phone | online`. `reason` ≤ 300 chars.
+- **Patient sessions** book only for themselves: `patientId` may be left out (the patient linked to the login is used); any other id → `403 forbidden`. A patient login with no linked patient record → `403`. `source` is always recorded as `online`, whatever is sent.
+- Status state machine (`set_appointment_status`): `booked → checked_in | cancelled | no_show` · `checked_in → in_consultation | cancelled | no_show` · `in_consultation → completed`. `completed`, `cancelled`, `no_show` are final. Each step stamps its time (`checkedInAt`, `calledAt`, `completedAt`, `cancelledAt`).
+- A **doctor** session may change the status only of its own appointments; another doctor's appointment → `404`. Another clinic's appointment → `404` for everyone.
 
 ## Consultations, prescriptions, lab
 | Method | Path | Roles | Notes | Status |
@@ -198,3 +206,4 @@ Any unknown path → `404 { error: { code: "not_found", message } }`; malformed 
 - v1 draft: initial contract (scaffold).
 - T0.3: `/health` 503 shape and `X-Request-Id` header added.
 - T2.4: Patients section filled in (shapes, search order MRN → phone → name → similar, keyset cursor, timeline kinds); `emergencyContact*` and allergy `notes` fields added.
+- T2.5: Appointments: roles, rules, error list and `cancelledAt` added; patient self-booking rules; doctors change status only on their own appointments; `status` filter accepts several values.

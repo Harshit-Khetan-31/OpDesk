@@ -101,6 +101,8 @@ export function fromPgError(err: PgErrorLike): AppError | null {
     case '22003': // numeric_value_out_of_range
     case '22007': // invalid_datetime_format
     case '22008': // datetime_field_overflow
+    case '22021': // character_not_in_repertoire: a NUL character (\u0000) in text, which Postgres cannot store
+    case '22P05': // untranslatable_character
       return new AppError(400, 'invalid', 'A value has the wrong format.');
     case '42501': // insufficient_privilege
       // A row-level security WITH CHECK failure means the row would belong to another clinic: answer as if

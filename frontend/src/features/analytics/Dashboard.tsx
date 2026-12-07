@@ -17,12 +17,12 @@ import { addDays, formatMoney, formatMoneyCompact, formatPercent, todayIn } from
 
 const RANGES = [{ days: 7, label: "7 days" }, { days: 30, label: "30 days" }, { days: 90, label: "90 days" }, { days: 365, label: "12 months" }];
 
-function Delta({ now, before, invert, unit = "" }: { now: number | null; before: number | null; invert?: boolean; unit?: string }) {
+function Delta({ now, before, invert, unit = "", fmt }: { now: number | null; before: number | null; invert?: boolean; unit?: string; fmt?: (n: number) => string }) {
   if (now == null || before == null) return <span className="text-caption text-ink-3">no earlier period</span>;
   const d = now - before;
   if (Math.abs(d) < 0.05) return <span className="text-caption text-ink-3">same as before</span>;
   const good = invert ? d < 0 : d > 0;
-  return <span className={cn("text-caption", good ? "text-moss" : "text-oxblood")}>{d > 0 ? "▲" : "▼"} {Math.abs(Math.round(d * 10) / 10)}{unit} vs previous period</span>;
+  return <span className={cn("text-caption", good ? "text-moss" : "text-oxblood")}>{d > 0 ? "▲" : "▼"} {fmt ? fmt(Math.abs(d)) : Math.abs(Math.round(d * 10) / 10)}{unit} vs previous period</span>;
 }
 
 function Panel<T>({ title, sub, q, children, action }: { title: string; sub?: string; q: { isPending: boolean; isError: boolean; error: unknown; refetch: () => void; data: T | undefined }; children: (d: T) => React.ReactNode; action?: React.ReactNode }) {
@@ -72,7 +72,7 @@ export function Dashboard() {
 
       <dl className="mb-6 grid gap-px overflow-hidden rounded-lg bg-rule shadow-hair sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Collected", node: k.data && <CountUp value={Number(k.data.revenue)} format={formatMoneyCompact} />, delta: k.data && <Delta now={Number(k.data.revenue)} before={Number(k.data.revenuePrev)} /> },
+          { label: "Collected", node: k.data && <CountUp value={Number(k.data.revenue)} format={formatMoneyCompact} />, delta: k.data && <Delta now={Number(k.data.revenue)} before={Number(k.data.revenuePrev)} fmt={formatMoneyCompact} /> },
           { label: "Visits completed", node: k.data && <CountUp value={k.data.visits} />, delta: k.data && <Delta now={k.data.visits} before={k.data.visitsPrev} /> },
           { label: "No-show rate", node: k.data && (k.data.noShowRate == null ? "—" : <CountUp value={k.data.noShowRate} format={(n) => formatPercent(n)} />), delta: k.data && <Delta now={k.data.noShowRate} before={k.data.noShowRatePrev} invert unit=" pts" /> },
           { label: "Average wait", node: k.data && (k.data.avgWaitMinutes == null ? "—" : <CountUp value={k.data.avgWaitMinutes} format={(n) => `${Math.round(n)} min`} />), delta: k.data && <span className="text-caption text-ink-3">Beds occupied now: {formatPercent(k.data.bedOccupancy)}</span> },

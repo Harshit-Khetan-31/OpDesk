@@ -10,6 +10,7 @@ import { logger } from './lib/logger.js';
 import { API_VERSION } from './lib/version.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestId } from './middleware/requestId.js';
+import { analyticsRouter } from './routes/analytics.routes.js';
 import { appointmentsRouter } from './routes/appointments.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { billingRouter } from './routes/billing.routes.js';
@@ -54,6 +55,7 @@ export function createApp() {
   app.use('/api/v1', appointmentsRouter()); // /appointments
   app.use('/api/v1', queueRouter()); // /queue
   app.use('/api/v1', billingRouter()); // /invoices
+  app.use('/api/v1', analyticsRouter()); // /analytics (owner, admin)
   app.use('/api/v1', consultationsRouter()); // /consultations, /catalog, /lab-tests, /lab-orders
 
   // Unknown route → 404, then every error → { error: { code, message, fields? } } (contracts/API.md "Errors").

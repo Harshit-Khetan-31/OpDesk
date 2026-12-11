@@ -20,6 +20,11 @@ export interface Doctor {
   consultationFee: string; slotMinutes: number; roomLabel: string | null; experienceYears: number | null;
   schedule: ScheduleBlock[];
 }
+export interface NewDoctorInput {
+  fullName: string; email: string; password: string; phone?: string; departmentId: string;
+  medicalRegNo: string; qualification: string; consultationFee: string; slotMinutes: number;
+  roomLabel?: string; experienceYears?: number;
+}
 export interface Slot { start: string; end: string; available: boolean }
 export interface Slots { doctorId: string; date: string; onLeave: boolean; slotMinutes: number; slots: Slot[] }
 export interface Leave { id: string; leaveDate: string; reason: string | null }

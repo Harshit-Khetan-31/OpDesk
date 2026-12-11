@@ -2,7 +2,7 @@
 import { api, API_URL, URL_BASE } from "./client";
 import type {
   Appointment, AppointmentStatus, DiagnosisRow, DoctorLoadRow, HeatCellData, Kpis, OutstandingRow, RevenuePoint, WardRow, Invoice, InvoiceRow, InvoiceStatus, PaymentMethod, BookingSource, Consultation, ConsultationInput, ConsultationView, IcdItem, LabOrder, LabTest, Medicine, Prescription, PrescriptionInput, Department, Doctor, Leave, Page, Patient, PatientInput,
-  PatientListItem, QueueDoctor, Session, Slots, Staff, TimelineEntry,
+  NewDoctorInput, PatientListItem, QueueDoctor, ScheduleBlock, Session, Slots, Staff, TimelineEntry,
 } from "./types";
 
 export const auth = {
@@ -24,13 +24,19 @@ export const staff = {
     api<Staff>(`/staff/${id}`, { method: "PATCH", body }),
 };
 
-export const departments = { list: () => api<{ items: Department[] }>("/departments") };
+export const departments = {
+  list: () => api<{ items: Department[] }>("/departments"),
+  create: (body: { name: string; description?: string }) => api<Department>("/departments", { method: "POST", body }),
+};
 
 export const doctors = {
   list: (departmentId?: string) => api<{ items: Doctor[] }>("/doctors", { query: { departmentId } }),
   get: (id: string) => api<Doctor>(`/doctors/${id}`),
   slots: (id: string, date: string) => api<Slots>(`/doctors/${id}/slots`, { query: { date } }),
   leaves: (id: string) => api<{ items: Leave[] }>(`/doctors/${id}/leaves`),
+  create: (body: NewDoctorInput) => api<Doctor>("/doctors", { method: "POST", body }),
+  setSchedule: (id: string, blocks: ScheduleBlock[]) =>
+    api<{ blocks: ScheduleBlock[] }>(`/doctors/${id}/schedule`, { method: "PUT", body: { blocks } }),
 };
 
 export const patients = {

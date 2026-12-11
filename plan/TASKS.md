@@ -117,6 +117,7 @@
   - ✔ Admit → discharge → invoice works end to end.
 - [ ] ✂ **T4.7** Settings: departments, doctors, schedules, staff, clinic  ·  needs: T3.3, T2.3  ·  prompt: `prompts/T4.7.md`
   - ✔ A new doctor with a schedule immediately shows slots in the booking flow.
+  - Partly done 2026-12-12 (not ticked): Doctors page has Add doctor + Edit schedule (owner/admin); the "new doctor shows slots" criterion was shown. Still to build: departments, leaves, clinic profile and staff-role tabs.
 - [ ] ✂ **T4.8** Patient portal ⭐  ·  needs: T4.5  ·  prompt: `prompts/T4.8.md`
   - ✔ A patient sees only their own data (try another patient's invoice id → 404).
 

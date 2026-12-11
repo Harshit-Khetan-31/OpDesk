@@ -39,9 +39,9 @@ export function Specimen() {
         </div>
       </div>
       <motion.div
-        initial={reduce ? false : { opacity: 0, scale: 1.08, rotate: -9 }}
+        initial={{ opacity: 0, scale: 1.08, rotate: -9 }} // same on server and client; reduced motion → instant
         animate={{ opacity: 1, scale: 1, rotate: -6 }}
-        transition={{ ...tSlow, delay: 0.5 }}
+        transition={reduce ? { duration: 0 } : { ...tSlow, delay: 0.5 }}
         className="absolute -right-3 -bottom-6 hidden rounded-sm border-2 border-oxblood px-3 py-1 text-oxblood sm:block"
         aria-hidden
       >

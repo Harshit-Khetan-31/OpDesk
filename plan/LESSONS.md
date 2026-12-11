@@ -28,3 +28,4 @@ One line per bug we fixed, so it never happens twice: `- <symptom> → <cause> �
 - SQL guard refused every query containing a quoted value → string literals were masked with `''` and the guard then rejected any remaining quote → mask with a placeholder word, and keep a test for a valid query with quotes.
 - Dashboard scrolled sideways on a phone → a CSS grid item defaults to `min-width: auto`, so a card holding a wide child grew past the screen → give grid cards `min-w-0`.
 - A select over `discharge_patient()` could not see the invoice line the function had just inserted → a statement's snapshot is taken before the volatile function runs → read rows written by a function in a second statement.
+- Hydration warning on the landing page only for reduced-motion visitors → `initial={reduce ? false : {...}}` differs between server (reduce unknown) and browser → in server-rendered components keep `initial` fixed and make the transition `duration: 0` under reduced motion.

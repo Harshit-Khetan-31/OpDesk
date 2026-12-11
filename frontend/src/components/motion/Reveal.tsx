@@ -9,10 +9,12 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 4 }}
+      // Same initial state on server and client (reduced motion is only known in the browser, so branching on
+      // it here caused a hydration mismatch); reduced motion makes the reveal instant instead.
+      initial={{ opacity: 0, y: 4 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ ...tBase, delay }}
+      transition={reduce ? { duration: 0 } : { ...tBase, delay }}
     >
       {children}
     </motion.div>

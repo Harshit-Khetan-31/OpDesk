@@ -159,6 +159,8 @@
   --text-display-s: 1.75rem; --text-display-s--line-height: 2.125rem;
   --text-display-m: 2.5rem;  --text-display-m--line-height: 2.75rem;
   --text-display-l: 3.5rem;  --text-display-l--line-height: 3.75rem;
+  /* TV queue board only (read from across a waiting room; D-011). */
+  --text-display-xl: clamp(5rem, 9vw, 10rem); --text-display-xl--line-height: 1;
 
   /* Shape */
   --radius-xs: 2px;

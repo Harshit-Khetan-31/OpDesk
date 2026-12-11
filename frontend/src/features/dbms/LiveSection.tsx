@@ -25,7 +25,7 @@ function Demo({ title, what, run, children }: { title: string; what: string; run
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-xl"><h3 className="text-title font-medium text-ink">{title}</h3><p className="mt-1 text-body text-ink-2">{what}</p></div>
-        <Button variant="primary" loading={m.isPending} onClick={() => m.mutate()}>{m.data ? "Run again" : "Run it"}</Button>
+        <Button variant="secondary" loading={m.isPending} onClick={() => m.mutate()}>{m.data ? "Run again" : "Run it"}</Button>
       </div>
       {m.isError && <p role="alert" className="mt-3 rounded-sm bg-oxblood-wash px-3 py-2 text-body text-oxblood">{m.error instanceof Error ? m.error.message : "The demo failed."}</p>}
       {m.data !== undefined && <div className="mt-4 border-t border-rule pt-4">{children(m.data as never)}</div>}

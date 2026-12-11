@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { Wordmark } from "@/components/brand/Seal";
 import { AppShell } from "@/components/layout/AppShell";
@@ -7,11 +7,14 @@ import { ButtonLink } from "@/components/ui/Button";
 import { ErrorState, Skeleton } from "@/components/ui/States";
 import { useLogout, useSession } from "@/features/auth/useSession";
 
+const BARE_ROUTES = new Set(["/app/queue/board"]);
+
 // Staff area. The session cookie lives on the API's origin, so the guard runs in the browser via /auth/me;
 // the API enforces every rule again on each request (this only decides what to show).
 export function StaffGuard({ children }: { children: ReactNode }) {
   const { data: session, isPending, error, refetch } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
   const logout = useLogout();
 
   useEffect(() => {
@@ -21,6 +24,14 @@ export function StaffGuard({ children }: { children: ReactNode }) {
     }
   }, [session, router]);
 
+  // The TV board stays dark from the first frame (no light app-shell skeleton flashing on the waiting-room screen).
+  if (BARE_ROUTES.has(pathname) && (error || isPending || !session)) {
+    return (
+      <div className="dark flex min-h-dvh flex-col justify-center bg-paper text-ink" aria-busy={!error || undefined}>
+        {error && <ErrorState error={error} onRetry={() => refetch()} />}
+      </div>
+    );
+  }
   if (error) return <ErrorState error={error} onRetry={() => refetch()} className="min-h-dvh justify-center" />;
   if (isPending || session === null || session === undefined) {
     return (
@@ -55,5 +66,7 @@ export function StaffGuard({ children }: { children: ReactNode }) {
       </div>
     );
   }
+  // The TV queue board fills the screen with no sidebar or top bar (design skill §9).
+  if (BARE_ROUTES.has(pathname)) return <>{children}</>;
   return <AppShell session={session}>{children}</AppShell>;
 }

@@ -106,7 +106,7 @@
   - ✔ /ui-check /app/patients and a profile page pass.
 - [x] **T4.2** Booking flow  ·  needs: T4.1, T2.5  ·  prompt: `prompts/T4.2.md`
   - ✔ A booking works end to end; a forced race shows the friendly conflict message.
-- [ ] **T4.3** _(partly done 2026-12-07: `/app` Today lanes with check-in / call-in / complete / Call next, updated by the live stream; two-window proof 739 ms and 841 ms; the TV board is not built)_ Reception queue and TV queue board  ·  needs: T4.2, T2.6  ·  prompt: `prompts/T4.3.md`
+- [x] **T4.3** _(reception queue = the `/app` Today lanes, `/app/queue` redirects there; TV board `/app/queue/board` done 2026-12-11)_ Reception queue and TV queue board  ·  needs: T4.2, T2.6  ·  prompt: `prompts/T4.3.md`
   - ✔ With two browser windows, an action in one shows up in the other within 1s.
   - ✔ /ui-check passes for both routes.
 - [x] **T4.4** Doctor consultation screen  ·  needs: T4.3, T2.7  ·  prompt: `prompts/T4.4.md`

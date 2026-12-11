@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  devIndicators: false, // the dev badge sat over the sidebar's user block during demos
   turbopack: {
     rules: {
       "*.css": {

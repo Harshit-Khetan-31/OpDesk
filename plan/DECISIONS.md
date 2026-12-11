@@ -46,3 +46,8 @@ The user didn't specify. Change PLAN.md if wrong.
 - **Decision:** for the college review, Ask OPDesk runs in mock mode (no key, no cost, no network). After the review, a provider switch (`AI_PROVIDER=anthropic|gemini`, `GEMINI_API_KEY`) is added so a free Gemini key can power live mode.
 - **Why:** the user wants no running cost. The SQL guard, the `opdesk_ai` role and the logging do not depend on the provider, so only the call that returns a SQL string changes.
 - **How to apply:** when this is picked up, verify the current Gemini API docs first (verify-before-use), add the two env keys to CLAUDE.md section 6, `secrets/.env.example` and `secrets/README.md`, and keep the guard in front of every provider. Free-tier limits must be checked by the user.
+
+## D-011 (2026-12-11): The TV queue board has its own type scale
+**Context:** design skill §2 allows one display size per screen, but the waiting-room board (§9, "huge serif Now serving tickets") is read from several metres away on a 1920x1080 TV. The design-critic review of T4.3 found a 56 px token unreadable at that distance.
+**Decision:** a board-only token `--text-display-xl` (`clamp(5rem, 9vw, 10rem)`) used only by `Ticket size="xl"` on `/app/queue/board`. The board shows three display steps: the Now serving ticket (display-xl), the clock (display-m) and the next tokens (display-m); its smallest text is `text-lead`. Every other screen keeps the one-display-size rule.
+**Consequence:** the exception is limited to one route; the receptionist's lanes keep the normal ticket.

@@ -7,6 +7,7 @@ import { TrendChart } from "@/components/charts/TrendChart";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Field";
+import { Skeleton } from "@/components/ui/States";
 import { Table, Td, Th, Tr } from "@/components/ui/Table";
 import { isApiError } from "@/lib/api/client";
 import { ask, type AskAnswer } from "@/lib/api/endpoints";
@@ -60,11 +61,18 @@ export function AskPage() {
           </div></div>
         )}
         {m.isError && <p role="alert" className="rounded-sm bg-oxblood-wash px-4 py-3 text-body text-oxblood">{isApiError(m.error) ? m.error.message : "Something went wrong. Try again."}</p>}
-        {m.data && <Result a={m.data} />}
+        {m.isPending && (
+          <div aria-busy="true" className="flex flex-col gap-3 rounded-lg bg-raised p-5 shadow-hair">
+            <Skeleton className="h-6 w-2/3" />
+            <Skeleton className="h-40" />
+            {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-8" />)}
+          </div>
+        )}
+        {m.data && !m.isPending && <Result a={m.data} />}
       </div>
       <aside>
         <Card><h2 className="text-title font-medium text-ink">Recent</h2>
-          {hist.data?.length ? <ul className="mt-2 divide-y divide-rule">{hist.data.slice(0, 8).map((h) => <li key={h.id} className="py-2"><button type="button" className="text-left text-body text-ink hover:underline underline-offset-4" onClick={() => go(h.question)}>{h.question}</button><p className="text-caption text-ink-3">{h.status === "ok" ? `${h.rowCount} rows` : "not answered"} · {formatDateTime(h.createdAt)}</p></li>)}</ul> : <p className="mt-2 text-body text-ink-3">Your questions will be listed here.</p>}
+          {hist.isPending ? <div className="mt-2 flex flex-col gap-2" aria-busy="true">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-8" />)}</div> : hist.isError ? <p className="mt-2 text-body text-oxblood">Couldn&apos;t load your questions. <button type="button" className="underline underline-offset-4" onClick={() => hist.refetch()}>Try again</button></p> : hist.data?.length ? <ul className="mt-2 divide-y divide-rule">{hist.data.slice(0, 8).map((h) => <li key={h.id} className="py-2"><button type="button" className="text-left text-body text-ink hover:underline underline-offset-4" onClick={() => go(h.question)}>{h.question}</button><p className="text-caption text-ink-3">{h.status === "ok" ? `${h.rowCount} ${h.rowCount === 1 ? "row" : "rows"}` : h.status === "rejected" ? "Refused by the guard" : "Could not run"} · {formatDateTime(h.createdAt)}</p></li>)}</ul> : <p className="mt-2 text-body text-ink-3">Your questions will be listed here.</p>}
         </Card>
       </aside>
     </div>

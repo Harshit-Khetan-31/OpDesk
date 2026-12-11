@@ -189,7 +189,7 @@ describe('POST /auth/login', () => {
       .post('/api/v1/auth/login')
       .send({ clinicSlug: slugB, email: `owner@b-${run}.example.in`, password: PASSWORD });
     expect(other.status).toBe(200);
-  });
+  }, 20_000); // seven bcrypt (cost 12) comparisons: over 5 s on a loaded machine
 
   it('one IP spraying many emails is stopped after 30 failures per minute', async () => {
     const limited = createApp();

@@ -3,9 +3,12 @@ import { MagnifyingGlassMinus, MagnifyingGlassPlus, ArrowsIn } from "@phosphor-i
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
-/** The ER diagram, zoomable and scrollable. It is a 3,200 px wide image, so it starts fitted and grows from there. */
+/**
+ * The ER diagram, zoomable and scrollable. It is a 3,200 px wide image, so it starts at 200 % (readable) and "Fit"
+ * shows the whole. `grayscale` mutes mermaid's default entity colours, which are outside the Bone and Ink palette.
+ */
 export function ZoomableDiagram({ src, alt }: { src: string; alt: string }) {
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(2);
   return (
     <div>
       <div className="mb-2 flex items-center gap-2">
@@ -16,7 +19,7 @@ export function ZoomableDiagram({ src, alt }: { src: string; alt: string }) {
       </div>
       <div className="max-h-[70vh] overflow-auto rounded-lg bg-raised shadow-hair" tabIndex={0} aria-label="ER diagram, scrollable">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt} style={{ width: `${zoom * 100}%`, maxWidth: "none" }} className="block h-auto" />
+        <img src={src} alt={alt} style={{ width: `${zoom * 100}%`, maxWidth: "none" }} className="block h-auto grayscale dark:invert" />
       </div>
     </div>
   );

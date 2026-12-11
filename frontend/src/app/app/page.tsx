@@ -1,5 +1,5 @@
 "use client";
-import { CalendarPlus } from "@phosphor-icons/react";
+import { CalendarPlus, Television } from "@phosphor-icons/react";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/Card";
 import { DESK, useSession } from "@/features/auth/useSession";
@@ -19,7 +19,12 @@ export default function TodayPage() {
       <PageHeader
         title="Today"
         sub={<span className="inline-flex flex-wrap items-center gap-x-3">{formatDate(today)}<StreamBadge state={stream} /></span>}
-        actions={canBook && <ButtonLink href="/app/book" variant="primary" icon={<CalendarPlus size={16} aria-hidden />}>Book a visit</ButtonLink>}
+        actions={
+          <>
+            <ButtonLink href="/app/queue/board" target="_blank" rel="noopener" icon={<Television size={16} aria-hidden />}>TV board</ButtonLink>
+            {canBook && <ButtonLink href="/app/book" variant="primary" icon={<CalendarPlus size={16} aria-hidden />}>Book a visit</ButtonLink>}
+          </>
+        }
       />
       <DayStats date={today} />
       <QueueLanes date={today} />

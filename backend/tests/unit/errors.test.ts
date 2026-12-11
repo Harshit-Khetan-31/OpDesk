@@ -16,6 +16,8 @@ const mapped = (err: Error) => {
 describe('SQLSTATE mapping', () => {
   it.each([
     ['23505', {}, 409, 'conflict'],
+    ['23505', { constraint: 'admissions_bed_active_uniq' }, 409, 'bed_occupied'],
+    ['23505', { constraint: 'admissions_patient_active_uniq' }, 409, 'patient_admitted'],
     ['23P01', { constraint: 'appointments_no_overlap_excl' }, 409, 'slot_taken'],
     ['23P01', { constraint: 'doctor_schedules_no_overlap_excl' }, 409, 'conflict'],
     ['23503', { detail: 'Key (clinic_id, patient_id)=(1, 9) is not present in table "patients".' }, 404, 'not_found'],

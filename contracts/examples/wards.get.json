@@ -1,0 +1,49 @@
+{
+  "request": "GET /api/v1/wards (any staff session)",
+  "response": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "1",
+          "name": "General Ward",
+          "wardType": "general",
+          "dailyRate": "1200.00",
+          "beds": [
+            {
+              "id": "1",
+              "bedCode": "G-01",
+              "admission": {
+                "id": "20",
+                "patient": {
+                  "id": "1638",
+                  "fullName": "Dinesh Bhattathiri",
+                  "mrn": "OPD-001638"
+                },
+                "bedId": "1",
+                "bedCode": "G-01",
+                "wardName": "General Ward",
+                "admittingDoctor": {
+                  "id": "10",
+                  "fullName": "Dr. Dulari Nayar"
+                },
+                "admittedAt": "2026-11-30T14:37:59.414Z",
+                "reason": "Uncontrolled blood sugar",
+                "daysSoFar": 11
+              }
+            },
+            {
+              "id": "5",
+              "bedCode": "G-05",
+              "admission": null
+            }
+          ],
+          "total": 8,
+          "occupied": 3,
+          "free": 5,
+          "_note": "beds trimmed to one occupied and one free; total/occupied/free count every active bed"
+        }
+      ]
+    }
+  }
+}

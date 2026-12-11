@@ -83,6 +83,9 @@ export function fromPgError(err: PgErrorLike): AppError | null {
       return status ? new AppError(status, code, sentence(text)) : null;
     }
     case '23505': // unique_violation
+      // The two partial unique indexes over open admissions (003) carry the bed rules.
+      if (err.constraint === 'admissions_bed_active_uniq') return new AppError(409, 'bed_occupied', 'That bed already has a patient.');
+      if (err.constraint === 'admissions_patient_active_uniq') return new AppError(409, 'patient_admitted', 'This patient is already admitted to another bed.');
       return new AppError(409, 'conflict', 'That record already exists.');
     case '23P01': // exclusion_violation
       return err.constraint === 'appointments_no_overlap_excl'

@@ -25,13 +25,14 @@
 | 409 | `already_serving` / `queue_empty` | call-next while the doctor has a patient in consultation / with nobody checked in |
 | 409 | `overpayment` / `invoice_not_payable` / `invoice_locked` / `invoice_exists` | billing rules (payment and invoice triggers / functions) |
 | 409 | `doctor_on_leave` / `already_discharged` / `slug_taken` | other business rules raised by the database |
+| 409 | `bed_occupied` / `patient_admitted` / `bed_inactive` | admitting to a bed that has an open admission / a patient who is already admitted / a bed taken out of use |
 | 400 | `rejected` | an Ask OPDesk question or its SQL was refused (reason given) |
 | 429 | `rate_limited` | login / AI limits |
 | 500 | `internal` | anything else (no details leaked) |
 
 How database errors become API errors (backend `app/lib/errors.ts`, implemented T2.1):
 - Business rules are raised in SQL as `raise exception '<code>: <message>'` (SQLSTATE `P0001`); `<code>` becomes `error.code` and `<message>` the message.
-- SQLSTATE `23505` → 409 `conflict` · `23P01` → 409 `slot_taken` (on `appointments_no_overlap_excl`; other exclusion constraints → `conflict`) · `23503` → 404 `not_found` (insert/update) or 409 `conflict` (delete of a referenced row) · `23514`, `23502`, `22P02`, `22003`, `22007`, `22008`, `22021` (e.g. a NUL character in text), `22P05` → 400 `invalid` · `42501` from a row-level security policy → 404 `not_found` · `40001`, `40P01`, `55P03` → 409 `conflict` · anything else → 500 `internal`.
+- SQLSTATE `23505` → 409 `conflict` (on `admissions_bed_active_uniq` → `bed_occupied`, on `admissions_patient_active_uniq` → `patient_admitted`) · `23P01` → 409 `slot_taken` (on `appointments_no_overlap_excl`; other exclusion constraints → `conflict`) · `23503` → 404 `not_found` (insert/update) or 409 `conflict` (delete of a referenced row) · `23514`, `23502`, `22P02`, `22003`, `22007`, `22008`, `22021` (e.g. a NUL character in text), `22P05` → 400 `invalid` · `42501` from a row-level security policy → 404 `not_found` · `40001`, `40P01`, `55P03` → 409 `conflict` · anything else → 500 `internal`.
 - Every response carries an `X-Request-Id` header (a client-sent UUID is kept, anything else is replaced); quote it when reporting a problem.
 
 Roles: `owner`, `admin`, `receptionist`, `doctor`, `patient`. "staff" = owner, admin, receptionist, doctor.
@@ -183,9 +184,15 @@ Rules:
 ## Beds and admissions
 | Method | Path | Notes | Status |
 |---|---|---|---|
-| GET | `/wards` | wards with beds and current occupant summary (ward map) | planned |
-| POST | `/admissions` | `{ patientId, bedId, admittingDoctorId, reason }` · 409 if the bed is occupied | planned |
-| POST | `/admissions/:id/discharge` | → `{ invoiceId }` (procedure, one transaction) | planned |
+| GET | `/wards` | staff | ward map → `{ items: [Ward] }` (wards by name, beds by code; inactive beds left out) | implemented (T2.8) |
+| POST | `/admissions` | owner, admin, receptionist, doctor | `{ patientId, bedId, admittingDoctorId, reason? }` → `201 Admission` · 409 `bed_occupied` / `patient_admitted` | implemented (T2.8) |
+| POST | `/admissions/:id/discharge` | owner, admin, receptionist | → `{ invoiceId, invoiceNo, days, total }` (`discharge_patient()`, one transaction) · 409 `already_discharged` | implemented (T2.8) |
+
+- `Ward`: `{ id, name, wardType, dailyRate, beds: [Bed], total, occupied, free }`. `wardType` is `general | semi_private | private | icu`; `dailyRate` is a money string.
+- `Bed`: `{ id, bedCode, admission: Admission | null }`. `admission` is the open admission on that bed (a LEFT JOIN on `discharged_at is null`), or null when the bed is free.
+- `Admission`: `{ id, patient: { id, fullName, mrn }, bedId, bedCode, wardName, admittingDoctor: { id, fullName }, admittedAt, reason, daysSoFar }`. `daysSoFar` = whole days started since admission (at least 1), the number a discharge right now would bill.
+- Rules: `reason` 1–300 chars when given. The bed must be active (`409 bed_inactive`). A bed holds one open admission and a patient lies in one bed at a time; the partial unique indexes decide, so two parallel admissions to one bed give one 201 and one 409 `bed_occupied`. A patient, bed or doctor of another clinic → 404.
+- Discharge stamps `discharged_at = now()`, frees the bed, and issues one invoice with a single `bed` line of `days × ward daily rate`, where `days = greatest(1, ceil(hours / 24))`. All three steps commit together or not at all. Discharging twice → `409 already_discharged`; an unknown admission → 404. Doctors may admit but not discharge (discharge creates a bill).
 
 ## Billing (owner, admin, receptionist)
 | Method | Path | Notes | Status |

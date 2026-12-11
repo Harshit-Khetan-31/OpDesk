@@ -27,3 +27,4 @@ One line per bug we fixed, so it never happens twice: `- <symptom> → <cause> �
 - A live demo that sets another clinic's `app.clinic_id` would let one clinic read another's counts → demos use only the signed-in clinic, an id that does not exist, and no clinic.
 - SQL guard refused every query containing a quoted value → string literals were masked with `''` and the guard then rejected any remaining quote → mask with a placeholder word, and keep a test for a valid query with quotes.
 - Dashboard scrolled sideways on a phone → a CSS grid item defaults to `min-width: auto`, so a card holding a wide child grew past the screen → give grid cards `min-w-0`.
+- A select over `discharge_patient()` could not see the invoice line the function had just inserted → a statement's snapshot is taken before the volatile function runs → read rows written by a function in a second statement.

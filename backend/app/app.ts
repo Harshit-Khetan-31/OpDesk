@@ -13,6 +13,7 @@ import { requestId } from './middleware/requestId.js';
 import { analyticsRouter } from './routes/analytics.routes.js';
 import { appointmentsRouter } from './routes/appointments.routes.js';
 import { authRouter } from './routes/auth.routes.js';
+import { bedsRouter } from './routes/beds.routes.js';
 import { billingRouter } from './routes/billing.routes.js';
 import { askRouter } from './routes/ask.routes.js';
 import { dbmsRouter } from './routes/dbms.routes.js';
@@ -57,6 +58,7 @@ export function createApp() {
   app.use('/api/v1', appointmentsRouter()); // /appointments
   app.use('/api/v1', queueRouter()); // /queue
   app.use('/api/v1', billingRouter()); // /invoices
+  app.use('/api/v1', bedsRouter()); // /wards, /admissions
   app.use('/api/v1', askRouter()); // /ask (owner, admin)
   app.use('/api/v1', dbmsRouter()); // /dbms (owner + DEMO_MODE)
   app.use('/api/v1', analyticsRouter()); // /analytics (owner, admin)

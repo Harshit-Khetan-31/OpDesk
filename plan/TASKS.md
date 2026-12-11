@@ -78,7 +78,7 @@
   - ✔ A test for call-next ordering.
 - [x] **T2.7** Consultations, prescriptions, lab orders, catalogs  ·  needs: T2.5  ·  prompt: `prompts/T2.7.md`
   - ✔ API tests incl. another doctor → 403/404 and completing twice → 409.
-- [ ] **T2.8** Beds, admissions, discharge  ·  needs: T2.7  ·  prompt: `prompts/T2.8.md`
+- [x] **T2.8** Beds, admissions, discharge  ·  needs: T2.7  ·  prompt: `prompts/T2.8.md`
   - ✔ API tests incl. admitting to an occupied bed → 409, and discharge creating an invoice with bed-days × rate.
 - [x] **T2.9** Billing: invoices, payments, PDF  ·  needs: T2.7  ·  prompt: `prompts/T2.9.md`
   - ✔ API tests; open a generated PDF and describe it (or render page 1 to PNG and look at it).

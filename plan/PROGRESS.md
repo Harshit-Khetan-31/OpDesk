@@ -71,10 +71,14 @@
 - Docker: not installed (not used) - Next.js: 16.4.6 - React: 19.3.0 - Tailwind: 4.3.3 - Express: 5.3.0 - TypeScript: 6.0.3 (backend), 5.9.3 (frontend)
 
 ## Handoff
-**2026-11-29.** Phase 0 (T0.1–T0.4) committed and pushed. GitHub remote: `origin` = https://github.com/Harshit-Khetan-31/Open_Desk (private).
+**2026-12-11.** Everything below is committed and pushed (`origin` = https://github.com/Harshit-Khetan-31/Open_Desk, private). Done: T2.8, T4.3, T8.5; T8.6 written (only the live link is missing until the deploy, T8.4). Backend 618/618, check.ps1 passes. The dev DB `opdesk` was re-seeded on 2026-12-11 (~14:50): Sanjeevani has 46 booked visits for Sat 12 Dec 10:00-13:00.
 
-Next:
-1. Phase 1: `/task T1.1` (ER diagram), then T1.3 (migration runner), T1.2 (normalization), T1.4 (first migration).
-2. Open Claude Code in `D:\opdesk-scaffold\opdesk` (not the parent folder), otherwise the project's slash commands (/task, /checkpoint) are not found.
+**Demo (12/13 Dec 2026):** read `docs/DEMO-SCRIPT.md` ("Read this first") and `docs/VIVA.md`. Doctors have no Sunday schedule, so on Sun 13 Dec Today is empty; fallbacks are in the script. The presentation day has not been confirmed. Re-seed on the morning of the demo if wanted: `cd backend && npm run db:reset && npm run db:migrate && npm run db:seed` (~90 s).
 
-Reminders: PostgreSQL 17 runs as the Windows service `postgresql-x64-17` (auto-start) from `D:\Postgres`. Re-run `backend/db/verify-roles.ps1` any time to re-check the roles.
+**Name:** the user considered renaming (suggested "Parchi") and decided to **keep OPDesk until after the review**. Later: pick the name, check the domain and trademark, rename only visible text (~100 places in frontend, docs, README, contract), retake the 9 screenshots in `docs/assets/screens/`, run the check. Do not rename internal identifiers (`opdesk_app`, `opdesk_ai`, `opdesk_session`, DB names; ~47 files).
+
+**Machine notes:** port 3000 is used by another project, so the frontend runs on 3001 and the backend needs `CORS_ORIGIN=http://localhost:3001` in the shell (secrets/.env untouched). Run tests through PowerShell or check.ps1 (`npm test` fails from Git Bash). `DEMO_MODE=true` was working on the running backend; re-check after a restart. Live Ask needs `ANTHROPIC_API_KEY` + `AI_MODE=live` (mock mode now). Browser proofs: Playwright with `channel: 'chrome'`, module in the npx cache `C:/Users/harsh/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright`; the scratch scripts in `backend/data/` (`board-proof.mjs`, `screens.mjs`) are git-ignored. PostgreSQL 17 runs as the Windows service `postgresql-x64-17` from `D:\Postgres`; `backend/db/verify-roles.ps1` re-checks the roles.
+
+**Next, after the review, in order:** T4.6 ward-map screen (API done), T8.4 deploy (gives T8.6 its live link), proposals P-2...P-8 (need the user's decision), then S-1 (P-5 logout does not revoke the JWT, P-6 inactive doctors still bookable, P-4 booking limits, password reset, shared rate-limit store, remove DEMO_MODE routes from production). Left over from the last design review: sentence-case Eyebrow labels, en-IN number formatting in Ask results, rules instead of cards on /dbms, dashboard default of 7 days.
+
+Open Claude Code in `D:\opdesk-scaffold\opdesk` (not the parent folder), otherwise /task and /checkpoint are not found.

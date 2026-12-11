@@ -1,10 +1,11 @@
 # Progress
 
-**Last updated:** 2026-12-11 (T2.8, T4.3, T8.5 done; T8.6 written; dev DB re-seeded for the demo)
+**Last updated:** 2026-12-11 (T2.8, T4.3, T8.5 done; T8.6 written; dev DB re-seeded for the demo; U-1 new logo)
 **Current phase:** 2 Backend API (Phase 1 Database complete)
-**Next:** demo on Sat 12 Dec (morning session 10:00–13:00; see docs/DEMO-SCRIPT.md, Sunday has no doctor schedules). Pending user actions: `DEMO_MODE=true` in secrets/.env and restart the backend. After the review: T4.6 ward-map screen, T8.6 live link (needs T8.4 deploy), proposals P-2…P-8, then S-1…
+**Next:** demo on Sat 12 Dec (morning session 10:00–13:00; see docs/DEMO-SCRIPT.md, Sunday has no doctor schedules). Pending user actions: `DEMO_MODE=true` in secrets/.env and restart the backend. After the review: U-2…U-5 UI declutter (plan/TASKS.md Proposed), T4.6 ward-map screen, T8.6 live link (needs T8.4 deploy), proposals P-2…P-8, then S-1…
 
 ## Done
+- **U-1** New logo (D-012), done 2026-12-11 before the review: token-ticket mark in `Seal.tsx` (LogoMark, Wordmark, seal centre), TV board header, PDF invoice header (`invoicePdf.ts`), `app/icon.svg` with light/dark values; old default `favicon.ico` removed. Checked: production build serves `<link rel="icon" href="/icon.svg…" type="image/svg+xml">`; screenshots of landing and login; favicon rendered at 16/32/64 px in light and dark; a sample PDF rendered with the mark; check.ps1 CHECK PASSED (618 backend tests). Not checked visually: the TV board header (needs a signed-in session). The running dev server must be restarted to pick up the new icon file. docs/assets/screens still show the old mark.
 - Scaffold: CLAUDE.md, .claude (agents, commands, skills, hooks), plan, prompts (52 tasks), contracts v1 draft, docs (data model, API notes, coverage map), design tokens.
 - **T0.1** Verify scaffold and tools: `scripts/check.ps1` printed CHECK PASSED (52 tasks all have prompts, guard scan 138 files clean). Versions recorded below. User confirmed `secrets/.env` exists; all 15 required keys were checked as set (names only, values not read).
 - **T0.2** Roles and databases: `backend/db/bootstrap.sql` + `run-bootstrap.ps1` / `verify-roles.ps1` (passwords read from secrets/.env by the script, via psql `getenv`). User ran both; output: opdesk_owner, opdesk_app, opdesk_ai connect to `opdesk` and opdesk_owner to `opdesk_test`; opdesk_ai shows read_only=on, statement_timeout=3s; `create table` as opdesk_ai fails "cannot execute CREATE TABLE in a read-only transaction"; all three roles rolsuper=f, rolbypassrls=f; btree_gist 1.7, pg_trgm 1.6, pgcrypto 1.3 in both databases.

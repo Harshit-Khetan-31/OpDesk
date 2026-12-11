@@ -51,3 +51,9 @@ The user didn't specify. Change PLAN.md if wrong.
 **Context:** design skill §2 allows one display size per screen, but the waiting-room board (§9, "huge serif Now serving tickets") is read from several metres away on a 1920x1080 TV. The design-critic review of T4.3 found a 56 px token unreadable at that distance.
 **Decision:** a board-only token `--text-display-xl` (`clamp(5rem, 9vw, 10rem)`) used only by `Ticket size="xl"` on `/app/queue/board`. The board shows three display steps: the Now serving ticket (display-xl), the clock (display-m) and the next tokens (display-m); its smallest text is `text-lead`. Every other screen keeps the one-display-size rule.
 **Consequence:** the exception is limited to one route; the receptionist's lanes keep the normal ticket.
+
+## D-012 (2026-12-11): The OPDesk mark is the token ticket
+**Context:** the old mark (a circle with a ruled page) was generic and the favicon was still the Next.js default. Before the review the user picked one of three drawn options (token ticket, register and cross, plus on a desk).
+**Decision:** the mark is the OPD token slip: a ticket outline with notched sides in ink and a clay plus inside, on a 32 × 32 grid (`TICKET_OUTLINE` / `TICKET_PLUS` in `frontend/src/components/brand/Seal.tsx`). It is used by `LogoMark`/`Wordmark` (sidebar, landing, login, DBMS page), the centre of the login seal (was "Rx"), the TV board header, the PDF invoice header (same paths drawn by pdfkit) and `app/icon.svg` (the favicon, with heavier strokes for 16 px).
+**Exception:** `app/icon.svg` holds the ink and clay hex values copied from `tokens.css`, because a favicon cannot read CSS variables; it switches to the Night shift values with `prefers-color-scheme`. The guard does not scan `.svg` files.
+**Why:** every patient holds a token slip, and the app already uses the perforated ticket on the queue board and login page, so the mark explains the product in one sentence.

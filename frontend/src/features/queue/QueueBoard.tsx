@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { LogoMark } from "@/components/brand/Seal";
 import { Ticket } from "@/components/brand/Ticket";
 import { rowEnter, tBase } from "@/components/motion/presets";
 import { ErrorState, Skeleton } from "@/components/ui/States";
@@ -94,7 +95,7 @@ export function QueueBoard() {
       <main className="mx-auto flex min-h-dvh max-w-[1920px] flex-col px-6 py-6">
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-4">
           <div>
-            <p className="text-lead text-ink-2">{s?.clinic.name ?? " "}</p>
+            <p className="flex items-center gap-2 text-lead text-ink-2"><LogoMark className="size-6 text-ink" />{s?.clinic.name ??" "}</p>
             <h1 className="text-title font-semibold">Now serving</h1>
           </div>
           <div className="flex items-end gap-6">

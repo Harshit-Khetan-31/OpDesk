@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- OPDesk mark (token ticket + clay plus), tuned for the 16px browser tab: heavier outline, deeper notches, bigger plus.
+       A favicon cannot read CSS variables, so the ink and clay values are copied from styles/tokens.css (light + Night shift). -->
+  <style>
+    .o { fill: none; stroke: #1D2622; stroke-width: 2.75; stroke-linejoin: round; }
+    .p { fill: #B04E26; }
+    @media (prefers-color-scheme: dark) { .o { stroke: #ECE5D6; } .p { fill: #DB7B50; } }
+  </style>
+  <path class="o" d="M4.5 6.5H27.5a2 2 0 0 1 2 2V12.5a3.5 3.5 0 0 0 0 7V23.5a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2V19.5a3.5 3.5 0 0 0 0-7V8.5a2 2 0 0 1 2-2Z"/>
+  <path class="p" d="M13.75 9.75h4.5v4h4v4.5h-4v4h-4.5v-4h-4v-4.5h4Z"/>
+</svg>

@@ -52,7 +52,8 @@ Tokens live in `frontend/src/styles/tokens.css`. That file is the **only** place
 2. **The register margin:** record pages (patient profile, consultation, invoice) have a 1px **clay vertical margin line** 48px from the left edge, like a ruled register, with dates hanging in the margin.
 3. **Ledger tables:** horizontal hairlines only (no vertical lines, no zebra stripes), a header on `bg-sunk` with caption-style labels, right-aligned numbers, and the row hover is `bg-sunk/60`.
 4. **The day ribbon:** a thin horizontal 8 am–9 pm strip above the queue and the appointments page showing slot density (`--seq-*` colours) with a clay "now" needle.
-5. **Paper grain (optional, off by default):** an SVG `feTurbulence` noise overlay at `--grain-opacity`. Turn it on only on the landing page and the login page.
+5. **The mark (D-012):** the token ticket (ink outline with notched sides, clay plus) from `LogoMark` in `components/brand/Seal.tsx`. Always use the component; never redraw it, never drop the plus, never recolour it beyond ink + clay.
+6. **Paper grain (optional, off by default):** an SVG `feTurbulence` noise overlay at `--grain-opacity`. Turn it on only on the landing page and the login page.
 
 ## 5. Motion (the `motion` library, `motion/react`)
 - Durations: **160ms** (hover, press, toggles), **240ms** (panels, dialogs, list reorder), **400ms** (page enter, chart draw, count-up). Easing: `var(--ease-out)` = `cubic-bezier(0.2, 0, 0, 1)`. No bouncy springs; if you use a spring, it must be critically damped (`bounce: 0`).

@@ -13,6 +13,9 @@ const INK3 = '#6B746E';
 const RULE = '#D8CFBE';
 const SUNK = '#E9E2D4';
 const CLAY = '#B04E26';
+// The OPDesk mark on a 32 × 32 grid; same paths as TICKET_OUTLINE / TICKET_PLUS in frontend/src/components/brand/Seal.tsx.
+const TICKET_OUTLINE = 'M5 7H27a2 2 0 0 1 2 2V13a3 3 0 0 0 0 6V23a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V19a3 3 0 0 0 0-6V9a2 2 0 0 1 2-2Z';
+const TICKET_PLUS = 'M14.25 10.5h3.5v3.75h3.75v3.5h-3.75v3.75h-3.5v-3.75H10.5v-3.5h3.75Z';
 
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
 /** Money strings come from SQL; they are only formatted here, never added up. */
@@ -39,11 +42,16 @@ export function renderInvoicePdf(inv: Invoice, clinic: ClinicBlock): PDFKit.PDFD
   const R = doc.page.width - 48;
   const W = R - L;
 
-  // ---- header
-  doc.font('serif-b').fontSize(20).fillColor(INK).text(clinic.name, L, 48, { width: W * 0.6 });
+  // ---- header: the OPDesk mark (token ticket + clay plus, same paths as the web LogoMark), then the clinic block
+  doc.save().translate(L, 47).scale(0.875);
+  doc.path(TICKET_OUTLINE).lineWidth(2.25).lineJoin('round').strokeColor(INK).stroke();
+  doc.path(TICKET_PLUS).fillColor(CLAY).fill();
+  doc.restore();
+  const HX = L + 36; // clinic block starts right of the 28pt mark
+  doc.font('serif-b').fontSize(20).fillColor(INK).text(clinic.name, HX, 48, { width: W * 0.6 - 36 });
   doc.font('sans').fontSize(9).fillColor(INK2);
-  doc.text([clinic.city, clinic.state].join(', ') + (clinic.phone ? `  ·  ${clinic.phone}` : ''), L, doc.y + 2, { width: W * 0.6 });
-  if (clinic.gstin) doc.font('mono').fontSize(9).fillColor(INK2).text(`GSTIN ${clinic.gstin}`, L, doc.y + 1);
+  doc.text([clinic.city, clinic.state].join(', ') + (clinic.phone ? `  ·  ${clinic.phone}` : ''), HX, doc.y + 2, { width: W * 0.6 - 36 });
+  if (clinic.gstin) doc.font('mono').fontSize(9).fillColor(INK2).text(`GSTIN ${clinic.gstin}`, HX, doc.y + 1);
   doc.font('sans-b').fontSize(9).fillColor(INK3).text('INVOICE', L + W * 0.62, 50, { width: W * 0.38, align: 'right', characterSpacing: 1.5 });
   doc.font('mono').fontSize(12).fillColor(INK).text(inv.invoiceNo, L + W * 0.55, 64, { width: W * 0.45, align: 'right' });
   doc.font('sans').fontSize(9).fillColor(INK2).text(`${inv.issuedAt ? 'Issued' : 'Created'} ${dt(inv.issuedAt ?? inv.createdAt)}`, L + W * 0.55, 82, { width: W * 0.45, align: 'right' });

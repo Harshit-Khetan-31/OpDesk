@@ -1,4 +1,5 @@
-// The OPDesk register seal: a guilloche rosette (spirograph curves) inside a ring of microtext.
+// The OPDesk register seal: a guilloche rosette (spirograph curves) inside a ring of microtext, with the
+// token-ticket mark at its centre.
 // Drawn from math so it is our own artwork; strokes use currentColor / tokens, never raw colours.
 import { cn } from "@/lib/cn";
 
@@ -57,28 +58,27 @@ export function Seal({ className, label = "Seal of the OPDesk register" }: { cla
       <path d={outer} fill="none" stroke="currentColor" strokeWidth="0.45" opacity="0.85" />
       <path d={inner} fill="none" stroke="var(--clay)" strokeWidth="0.45" opacity="0.75" />
       <circle r="34" fill="var(--paper)" stroke="currentColor" strokeWidth="1.25" />
-      <text
-        className="font-display"
-        fontSize="30"
-        fontWeight="600"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fill="currentColor"
-      >
-        Rx
-      </text>
+      {/* the OPDesk token-ticket mark at the centre of the seal (32-unit grid scaled to 48) */}
+      <g transform="translate(-24 -24) scale(1.5)">
+        <path d={TICKET_OUTLINE} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d={TICKET_PLUS} fill="var(--clay)" />
+      </g>
     </svg>
   );
 }
 
-/** Small mark for the header: a ruled register page with a clay margin line. */
+// The OPDesk mark: the token slip every OPD patient holds, with a clay plus. Drawn on a 32 × 32 grid.
+// The same two paths are used in app/icon.svg (favicon) and in the PDF invoice header (backend/app/lib/invoicePdf.ts).
+export const TICKET_OUTLINE =
+  "M5 7H27a2 2 0 0 1 2 2V13a3 3 0 0 0 0 6V23a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V19a3 3 0 0 0 0-6V9a2 2 0 0 1 2-2Z";
+export const TICKET_PLUS = "M14.25 10.5h3.5v3.75h3.75v3.5h-3.75v3.75h-3.5v-3.75H10.5v-3.5h3.75Z";
+
+/** Small mark for headers: the token ticket in ink with a clay plus. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={cn("size-6", className)} aria-hidden fill="none">
-      <circle cx="12" cy="12" r="11" stroke="currentColor" strokeWidth="1.25" />
-      <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="0.75" strokeDasharray="1.5 1.5" />
-      <path d="M9 7.5v9" stroke="var(--clay)" strokeWidth="1.25" strokeLinecap="round" />
-      <path d="M11.5 9.5h4M11.5 12h4M11.5 14.5h2.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+    <svg viewBox="0 0 32 32" className={cn("size-6", className)} aria-hidden fill="none">
+      <path d={TICKET_OUTLINE} stroke="currentColor" strokeWidth="2.25" strokeLinejoin="round" />
+      <path d={TICKET_PLUS} fill="var(--clay)" />
     </svg>
   );
 }

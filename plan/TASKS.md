@@ -172,6 +172,12 @@
 - [ ] **P-7** Completing a visit through `POST /appointments/:id/status` skips the invoice (found in T2.7): the state machine allows `in_consultation → completed`, but only `POST /consultations/:id/complete` issues the OPD invoice, so a status-only completion leaves a completed visit with no bill. The UI no longer offers that button. Options: refuse `completed` on the status route (then use the consultation route only, tests in appointments.test.ts that walk to `completed` through it change), or make `set_appointment_status('completed')` call `generate_opd_invoice`. Needs a contract change.
 - [ ] **P-8** No route creates a draft invoice (found in T2.9): `POST /invoices/:id/items` and `/issue` only apply to drafts, and drafts are created by nothing in the API (OPD invoices are issued at once, admission invoices at discharge). Options: `POST /invoices {patientId}` for walk-in billing (procedures, lab-only), or drop the draft routes. Needs a contract decision.
 
+- [x] **U-1** New logo: the token-ticket mark (D-012) in LogoMark/Wordmark, the login seal, the TV board header, the PDF invoice header and `app/icon.svg` (default favicon.ico removed). Done 2026-12-11 before the review at the user's request.
+- [ ] **U-2** Layout foundation (after the review): one side-column width (`--aside-w` 320px), a spacing scale, shared `PageHeader` (default + record), `SplitLayout`, `Section`, `FilterBar`, `AlertStrip`.
+- [ ] **U-3** Sidebar: group nav into Front desk / Insights / Setup; "Book a visit" becomes one button under the clinic name instead of a nav item plus page buttons.
+- [ ] **U-4** Declutter Today, Dashboard, Book a visit, Patient profile, Invoice, Appointments, Billing list (Consult: shared header/layout only).
+- [ ] **U-5** Retake docs/assets/screens, ui-check every changed route, design-critic.
+
 ## Post-review: from demo to sellable product (planned 2026-12-07, after the 13 Dec review)
 Rule: free-tier services only until a clinic pays. Do these in order; each is a normal task with its own contract, tests and `/checkpoint`.
 - [ ] **S-1 Security and trust** (blocks any real clinic): P-5 session revocation on logout; P-6 inactive doctors not bookable; P-4 booking limits and horizon; password reset and email verification (none exist today); account lockout and a shared rate-limit store (limits are in-memory); T8.3 security review and T7.4 red-team of the AI path; remove the DEMO_MODE routes from production builds.

@@ -1,6 +1,9 @@
 // The one fetch wrapper. Every request: base URL from NEXT_PUBLIC_API_URL, cookie session (credentials: include),
 // JSON in/out, and errors as ApiError with the contract's { error: { code, message, fields } } shape.
+// Deployed, NEXT_PUBLIC_API_URL is "/": API_URL becomes "" and calls go to /api/v1 on the site's own domain,
+// which Vercel forwards to the API (next.config.ts rewrites). URL_BASE resolves such relative URLs.
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+export const URL_BASE = typeof window === "undefined" ? "http://localhost" : window.location.origin;
 
 export class ApiError extends Error {
   constructor(
@@ -24,7 +27,7 @@ export interface RequestOptions {
 }
 
 function buildUrl(path: string, query?: Query): string {
-  const url = new URL(`${API_URL}/api/v1${path}`);
+  const url = new URL(`${API_URL}/api/v1${path}`, URL_BASE);
   for (const [k, v] of Object.entries(query ?? {})) {
     if (v === undefined || v === null || v === "") continue;
     if (Array.isArray(v)) v.forEach((x) => url.searchParams.append(k, x));

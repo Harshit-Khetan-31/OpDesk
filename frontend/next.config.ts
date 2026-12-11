@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   devIndicators: false, // the dev badge sat over the sidebar's user block during demos
+  // Deployed (Vercel): the browser calls /api/* on the site's own domain and Vercel forwards it to the API on
+  // Render (API_ORIGIN). Same-site requests keep the login cookie first-party (SameSite=Lax works); see
+  // docs/DEPLOY.md. Locally API_ORIGIN is unset and the browser calls NEXT_PUBLIC_API_URL directly.
+  async rewrites() {
+    const api = process.env.API_ORIGIN?.replace(/\/$/, "");
+    return api ? [{ source: "/api/:path*", destination: `${api}/api/:path*` }] : [];
+  },
   turbopack: {
     rules: {
       "*.css": {

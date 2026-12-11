@@ -1,5 +1,5 @@
 // One function per contract route that is implemented (contracts/API.md). Nothing else is called.
-import { api, API_URL } from "./client";
+import { api, API_URL, URL_BASE } from "./client";
 import type {
   Appointment, AppointmentStatus, DiagnosisRow, DoctorLoadRow, HeatCellData, Kpis, OutstandingRow, RevenuePoint, WardRow, Invoice, InvoiceRow, InvoiceStatus, PaymentMethod, BookingSource, Consultation, ConsultationInput, ConsultationView, IcdItem, LabOrder, LabTest, Medicine, Prescription, PrescriptionInput, Department, Doctor, Leave, Page, Patient, PatientInput,
   PatientListItem, QueueDoctor, Session, Slots, Staff, TimelineEntry,
@@ -94,7 +94,7 @@ export const analytics = {
   beds: () => api<{ wards: WardRow[] }>("/analytics/bed-occupancy"),
   outstanding: () => api<{ rows: OutstandingRow[] }>("/analytics/outstanding"),
   csvUrl: (report: "revenue" | "doctor-load" | "diagnoses" | "outstanding", q: AnalyticsQuery) => {
-    const u = new URL(`${API_URL}/api/v1/analytics/export.csv`);
+    const u = new URL(`${API_URL}/api/v1/analytics/export.csv`, URL_BASE);
     u.searchParams.set("report", report); u.searchParams.set("from", q.from); u.searchParams.set("to", q.to);
     if (q.doctorId) u.searchParams.set("doctorId", q.doctorId);
     return u.toString();

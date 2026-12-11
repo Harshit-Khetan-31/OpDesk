@@ -1,0 +1,32 @@
+# Render Blueprint for the OPDesk API (docs/DEPLOY.md). Render → New → Blueprint → pick this repository.
+# Values marked sync: false are typed into the Render dashboard; they never live in the repository.
+services:
+  - type: web
+    name: opdesk-api
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    # NODE_ENV=production makes npm skip devDependencies; TypeScript is one, so include them for the build.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: "10000"
+      - key: AI_MODE
+        value: mock
+      - key: NOTIFY_PROVIDER
+        value: mock
+      - key: DEMO_MODE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_READONLY
+        sync: false

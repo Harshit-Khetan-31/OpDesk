@@ -156,9 +156,9 @@
   - ✔ No open high-severity findings; backup and restore tested on the test DB.
 - [ ] ✂ **T8.4** Deploy (Neon + Render + Vercel)  ·  needs: T8.3  ·  prompt: `prompts/T8.4.md`
   - ✔ The live URL works: login as the demo owner, book, queue, consult, bill, dashboard, ask.
-- [ ] **T8.5** College report and viva kit  ·  needs: T8.2  ·  prompt: `prompts/T8.5.md`
+- [x] **T8.5** College report and viva kit  ·  needs: T8.2  ·  prompt: `prompts/T8.5.md`
   - ✔ The report has no "Planned" items left for built features; every screenshot is current.
-- [ ] **T8.6** README, demo video script, resume bullets  ·  needs: T8.4, T8.5  ·  prompt: `prompts/T8.6.md`
+- [ ] **T8.6** _(written 2026-12-11: README, docs/DEMO-SCRIPT.md, resume bullets; open: live link, waits for deploy T8.4; GitHub rendering not checked until pushed)_ README, demo video script, resume bullets  ·  needs: T8.4, T8.5  ·  prompt: `prompts/T8.6.md`
   - ✔ The README renders well on GitHub; links work.
 
 ## Proposed (needs user approval)

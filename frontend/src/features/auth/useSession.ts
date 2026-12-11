@@ -34,6 +34,16 @@ export function useLogout() {
 
 export const STAFF: Role[] = ["owner", "admin", "receptionist", "doctor"];
 export const DESK: Role[] = ["owner", "admin", "receptionist"];
+
+/**
+ * May this session act on (or open the record of) a visit of `doctorId`? The desk may act on every visit; a doctor
+ * only on its own, because the API answers 404 for another doctor's visit (contracts/API.md, appointments and
+ * consultations rules). Use it to hide buttons the server would refuse.
+ */
+export function canActOn(s: { user: { id: string; role: Role } } | null | undefined, doctorId: string): boolean {
+  if (!s) return false;
+  return DESK.includes(s.user.role) || (s.user.role === "doctor" && s.user.id === doctorId);
+}
 export const ADMINS: Role[] = ["owner", "admin"];
 export const ROLE_LABEL: Record<Role, string> = {
   owner: "Owner",

@@ -9,6 +9,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorState, Skeleton } from "@/components/ui/States";
 import { DESK, useSession } from "@/features/auth/useSession";
+import { isApiError } from "@/lib/api/client";
 import { consultations } from "@/lib/api/endpoints";
 import { ageFrom, formatDate, formatMoney, formatTime, humanize } from "@/lib/format";
 import { ConsultationForm } from "./ConsultationForm";
@@ -25,7 +26,18 @@ export function ConsultScreen({ appointmentId }: { appointmentId: string }) {
         <Skeleton className="h-9 w-72" /><Skeleton className="h-24 w-full" /><Skeleton className="h-64 w-full" />
       </div>
     );
-  if (q.isError) return <ErrorState title="Couldn't open this visit" error={q.error} onRetry={() => q.refetch()} />;
+  if (q.isError) {
+    // For a doctor, another doctor's visit is a 404 by design (it is not theirs to read); retrying cannot help.
+    if (session?.user.role === "doctor" && isApiError(q.error, "not_found")) {
+      return (
+        <ErrorState
+          title="This visit is not on your list"
+          error={new Error("A doctor can open only their own visits. If this patient should be yours, ask the front desk to check the booking.")}
+        />
+      );
+    }
+    return <ErrorState title="Couldn't open this visit" error={q.error} onRetry={() => q.refetch()} />;
+  }
   const v = q.data;
   if (done) {
     return (

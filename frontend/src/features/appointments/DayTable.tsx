@@ -8,6 +8,7 @@ import { Input, Select } from "@/components/ui/Field";
 import { EmptyState, ErrorState, SkeletonRows } from "@/components/ui/States";
 import { Table, Td, Th, Tr } from "@/components/ui/Table";
 import { useQuery } from "@tanstack/react-query";
+import { useSession } from "@/features/auth/useSession";
 import { doctors } from "@/lib/api/endpoints";
 import type { AppointmentStatus } from "@/lib/api/types";
 import { addDays, formatDayShort, formatTime, humanize, todayIn } from "@/lib/format";
@@ -21,7 +22,11 @@ export function DayTable({ tz }: { tz?: string }) {
   const today = todayIn(tz);
   useQueueStream();
   const [date, setDate] = useState(today);
-  const [doctorId, setDoctorId] = useState("");
+  const { data: session } = useSession();
+  // A doctor starts on its own visits (the only ones it can act on); "All doctors" stays available for reading.
+  // null = not chosen yet, so the default follows the session once it has loaded.
+  const [picked, setDoctorId] = useState<string | null>(null);
+  const doctorId = picked ?? (session?.user.role === "doctor" ? session.user.id : "");
   const [status, setStatus] = useState<AppointmentStatus | "">("");
   const docs = useQuery({ queryKey: ["doctors"], queryFn: () => doctors.list(), select: (d) => d.items });
   const q = useDay(date, { doctorId: doctorId || undefined, status: status ? [status] : undefined, live: date === today });

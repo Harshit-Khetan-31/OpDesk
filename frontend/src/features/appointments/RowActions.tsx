@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import { canActOn, useSession } from "@/features/auth/useSession";
 import type { Appointment, AppointmentStatus } from "@/lib/api/types";
 import { actionsFor, useSetStatus } from "./hooks";
 
@@ -12,8 +13,11 @@ const CONFIRM: Partial<Record<AppointmentStatus, { title: string; verb: string }
 };
 
 export function RowActions({ a, only }: { a: Appointment; only?: "primary" }) {
+  const { data: session } = useSession();
   const m = useSetStatus();
   const [pending, setPending] = useState<AppointmentStatus | null>(null);
+  // A doctor sees the whole clinic's day but may act only on its own visits (the API returns 404 for the rest).
+  if (!canActOn(session, a.doctor.id)) return null;
   const acts = actionsFor(a.status).filter((x) => !only || x.variant === only);
   if (a.status === "in_consultation" || a.status === "completed") {
     return (

@@ -7,6 +7,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 import { tBase } from "@/components/motion/presets";
+import { canActOn, useSession } from "@/features/auth/useSession";
 import type { Appointment } from "@/lib/api/types";
 import { formatTime } from "@/lib/format";
 import { RowActions } from "./RowActions";
@@ -26,6 +27,8 @@ function lanes(items: Appointment[]): Lane[] {
 
 function LaneCard({ lane }: { lane: Lane }) {
   const reduce = useReducedMotion();
+  const { data: session } = useSession();
+  const canAct = canActOn(session, lane.doctorId);
   const callNext = useCallNext();
   const serving = lane.items.find((a) => a.status === "in_consultation");
   const waiting = lane.items.filter((a) => a.status === "checked_in").sort((a, b) => a.tokenNo - b.tokenNo);
@@ -61,7 +64,7 @@ function LaneCard({ lane }: { lane: Lane }) {
             <p className="rounded-sm bg-sunk px-3 py-2 text-body text-ink-2">
               Nobody in consultation.{waiting[0] ? ` Next: token ${waiting[0].tokenNo}.` : ""}
             </p>
-            {waiting[0] && (
+            {waiting[0] && canAct && (
               <Button size="sm" loading={callNext.isPending} onClick={() => callNext.mutate(lane.doctorId)}>
                 Call next
               </Button>
@@ -108,6 +111,8 @@ function LaneCard({ lane }: { lane: Lane }) {
 
 export function QueueLanes({ date }: { date: string }) {
   const q = useDay(date, { live: true });
+  const { data: session } = useSession();
+  const myId = session?.user.role === "doctor" ? session.user.id : null;
   if (q.isPending)
     return (
       <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3" role="status" aria-label="Loading the queue">
@@ -125,7 +130,10 @@ export function QueueLanes({ date }: { date: string }) {
     );
   return (
     <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-      {lanes(live).map((l) => <LaneCard key={l.doctorId} lane={l} />)}
+      {/* a doctor's own lane comes first; the other lanes are for reading only */}
+      {lanes(live)
+        .sort((x, y) => Number(y.doctorId === myId) - Number(x.doctorId === myId))
+        .map((l) => <LaneCard key={l.doctorId} lane={l} />)}
     </div>
   );
 }
